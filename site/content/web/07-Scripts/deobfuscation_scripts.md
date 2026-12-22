@@ -933,6 +933,6 @@ npm install @babel/parser @babel/traverse @babel/generator
 ## 相关章节
 
 - [JavaScript 反混淆](../04-Advanced-Recipes/javascript_deobfuscation.md)
-- [AST 解析工具](../02-Tooling/ast_parsing_tools.md)
+- [AST 解析与转换工具](../02-Tooling/ast_tools.md)
 - [调试技巧与断点设置](../03-Basic-Recipes/debugging_techniques.md)
 - [JavaScript Hook 脚本](javascript_hook_scripts.md)

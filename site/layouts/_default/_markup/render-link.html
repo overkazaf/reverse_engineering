@@ -1,0 +1,65 @@
+{{- $destination := .Destination -}}
+{{- $url := urls.Parse $destination -}}
+
+{{- if not (partial "function/is-url-remote.html" $url) -}}
+  {{- $path := $url.Path -}}
+  {{- $fragment := $url.Fragment -}}
+
+  {{- if $path -}}
+    {{- $resolved := "" -}}
+
+    {{- /* 1. Try page bundle or global assets via FixIt resource partial */ -}}
+    {{- with dict "Path" $destination | partial "function/resource.html" -}}
+      {{- $resolved = .RelPermalink -}}
+    {{- end -}}
+
+    {{- /* 2. Resolve internal content pages (.md or directory/slug paths) via .Page.GetPage */ -}}
+    {{- if not $resolved -}}
+      {{- $cleanPath := strings.TrimSuffix "/" $path -}}
+      {{- $cleanPath = strings.TrimSuffix "/_index.md" $cleanPath -}}
+      {{- $cleanPath = strings.TrimSuffix "/index.md" $cleanPath -}}
+      {{- $noExt := strings.TrimSuffix ".md" $cleanPath -}}
+
+      {{- with $.Page.GetPage $cleanPath -}}
+        {{- $resolved = .RelPermalink -}}
+      {{- else -}}
+        {{- if ne $noExt $cleanPath -}}
+          {{- with $.Page.GetPage $noExt -}}
+            {{- $resolved = .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- /* Fallback for leaf pages using URL-relative ../ depth (one extra ../) */ -}}
+      {{- if and (not $resolved) $.Page.IsPage (strings.HasPrefix $cleanPath "../") -}}
+        {{- $trimmed := strings.TrimPrefix "../" $cleanPath -}}
+        {{- $trimmedNoExt := strings.TrimSuffix ".md" $trimmed -}}
+        {{- with $.Page.GetPage $trimmed -}}
+          {{- $resolved = .RelPermalink -}}
+        {{- else -}}
+          {{- with $.Page.GetPage $trimmedNoExt -}}
+            {{- $resolved = .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- /* 3. Resolve root-relative or static asset paths (e.g., pdf/..., /pdf/...) cleanly across pagination */ -}}
+    {{- if not $resolved -}}
+      {{- if or (strings.HasPrefix $path "pdf/") (strings.HasPrefix $path "/pdf/") (strings.HasPrefix $path "images/") (strings.HasPrefix $path "/images/") -}}
+        {{- $resolved = strings.TrimPrefix "/" $path | relURL -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- if $resolved -}}
+      {{- if $fragment -}}
+        {{- $destination = printf "%s#%s" $resolved $fragment -}}
+      {{- else -}}
+        {{- $destination = $resolved -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $options := dict "Destination" $destination "Title" .Title "Content" .Text "ExternalIcon" .Page.Site.Params.externalIcon -}}
+{{- partial "plugin/link.html" $options -}}

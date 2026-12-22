@@ -4,16 +4,16 @@ Cross-post Hugo articles to Dev.to.
 
 Usage:
     # Publish a single article
-    python devto.py --file site/content/android/01-Recipes/Analysis/js_obfuscator.md
+    python scripts/cross-post/devto.py publish --file site/content/android/01-Recipes/Analysis/js_obfuscator.md
 
     # Publish all new articles (not yet on Dev.to)
-    python devto.py --sync
+    python scripts/cross-post/devto.py sync
 
     # Dry run (preview without publishing)
-    python devto.py --sync --dry-run
+    python scripts/cross-post/devto.py sync --dry-run
 
     # List published articles on Dev.to
-    python devto.py --list
+    python scripts/cross-post/devto.py list
 
 Environment:
     DEVTO_API_KEY - Dev.to API key (required)

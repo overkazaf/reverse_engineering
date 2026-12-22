@@ -697,9 +697,11 @@ plaintext = unpad(cipher.decrypt(ciphertext), AES.block_size)
 - **[音乐 App 分析](../../03-Case-Studies/case_music_apps.md)** - 加密音频格式分析
 - **[社交媒体风控](../../03-Case-Studies/case_social_media_and_anti_bot.md)** - API 签名算法逆向
 
-### 理论基础
+### 理论基础与特征速查
 
-- **[密码学基础知识](../../04-Reference/Foundations/)** - TODO
+- **[App 加密通信分析案例](../../03-Case-Studies/case_study_app_encryption.md)** - 混合加密与白盒密钥实战
+- **[加密算法识别与魔数速查](../../../web/08-Cheat-Sheets/crypto_signatures.md)** - 常见对称/哈希/非对称常量特征表
+- **[TOTP 动态口令算法原理](../../04-Reference/Foundations/totp.md)** - HMAC-SHA1 时间同步口令详解
 
 ---
 

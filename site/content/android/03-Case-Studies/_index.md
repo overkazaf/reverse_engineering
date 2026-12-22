@@ -1,24 +1,24 @@
 ---
 title: "案例研究"
 date: 2025-06-08
-tags: ["Android", "实战", "案例分析"]
+tags: ["Android", "实战", "案例分析", "DRM", "风控"]
 weight: 20
 ---
 
-本章收录了多个真实 Android 应用的逆向分析案例，涵盖不同行业和技术栈。通过这些实战案例，读者可以了解从抓包、脱壳到协议还原的完整分析流程，并掌握应对各类反分析手段的思路与方法。
+本章收录了 8 个真实 Android 行业场景的深度逆向分析案例，覆盖流媒体、社交风控、跨平台引擎与恶意样本取证。每个案例均串联了抓包、反检测、脱壳修复、算法定位到策略总结的完整实战闭环。
 
 ## 章节导航
 
-### 行业应用案例
-- [音乐 App 案例](case_music_apps) - 音乐类应用的接口分析与加密参数还原
-- [旅行类 App 案例](case_travel_apps) - 旅行出行类应用的逆向分析实践
-- [社交媒体 App 与风控案例](case_social_media_and_anti_bot) - 社交平台的风控机制与反爬策略分析
-- [App 加密通信分析案例](case_study_app_encryption) - 应用层加密通信协议的逆向与还原
+### 行业应用与协议风控案例
+- [音乐 App 案例](case_music_apps/) - 音乐流媒体私有通信协议、VIP 鉴权与加密音频流还原
+- [视频 App 与 DRM 案例](case_video_apps_and_drm/) - 视频流分片加密、播放鉴权链路与 Widevine DRM 安全分级剖析
+- [社交媒体 App 与风控案例](case_social_media_and_anti_bot/) - 大型社交平台的设备指纹、请求签名与行为风控体系拆解
+- [App 加密通信分析案例](case_study_app_encryption/) - 混合加密信道、动态密钥协商与 Native 白盒加密定位还原
 
-### 特殊技术栈案例
-- [Flutter 应用逆向案例](case_flutter_apps) - 基于 Flutter/Dart 框架应用的逆向方法
-- [Unity 游戏逆向案例](case_unity_games) - Unity 引擎游戏的逆向分析与资源提取
+### 跨平台引擎技术栈案例
+- [Flutter 应用逆向案例](case_flutter_apps/) - Dart AOT (`libapp.so`) 产物结构、BoringSSL 无代理抓包与 Blutter 符号恢复
+- [Unity 游戏逆向案例](case_unity_games/) - Unity IL2CPP `global-metadata.dat` 恢复、Il2CppDumper 与资源解密实战
 
-### 安全分析案例
-- [反分析技术案例](case_anti_analysis_techniques) - 常见反调试、反 Hook、完整性校验等对抗技术分析
-- [安卓银行木马分析案例](case_malware_analysis) - 银行木马样本的行为分析与恶意代码还原
+### 安全对抗与威胁分析案例
+- [反分析技术案例](case_anti_analysis_techniques/) - 多层反调试、完整性自校验、反注入与混淆保护的综合拆解
+- [安卓银行木马分析案例](case_malware_analysis/) - 真实银行木马样本的沙箱隔离动态脱壳、无障碍劫持机制与 C2 通信还原

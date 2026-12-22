@@ -550,10 +550,11 @@ Java.perform(function () {
 - **TLS 指纹检测** - https://tls.peet.ws
 - **JA3 数据库** - https://github.com/salesforce/ja3
 
-### 理论基础
+### 理论基础与延伸阅读
 
-- **[TLS 协议详解](../../04-Reference/Advanced/)** - TODO
-- **[HTTP/2 指纹](../../04-Reference/Advanced/)** - TODO
+- **[TLS/SSL 握手协议详解](../../../web/01-Foundations/tls_ssl_handshake.md)** - TLS 1.2 / 1.3 握手报文与密钥协商
+- **[HTTP/2 与 HTTP/3 协议指纹](../../../web/04-Advanced-Recipes/http2_http3.md)** - H2 帧特征 (Akamai 指纹) 与 QUIC 逆向挑战
+- **[JA3 指纹详解](./ja3_fingerprinting.md)** 与 **[JA4+ 指纹详解](./ja4_fingerprinting.md)**
 
 ---
 

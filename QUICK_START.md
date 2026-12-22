@@ -1,277 +1,173 @@
-# 快速开始指南
+# 快速开始指南 (Quick Start Guide)
 
 ## 项目概览
 
-本项目包含两个逆向工程手册：
+本项目采用 **Hugo + FixIt 主题** 构建统一在线逆向知识库，并配套离线 PDF 生成器与实战靶场：
 
-| 项目 | 描述 | 文章数 |
-|------|------|--------|
-| **Android 逆向工程烹饪食谱** | Android 应用逆向分析完整指南 | 72+ 篇 |
-| **Web 逆向工程烹饪食谱** | Web 应用逆向分析完整指南 | 60+ 篇 |
+| 模块 | 目录位置 | 规模 | 说明 |
+|------|----------|------|------|
+| **在线文档主站 (Hugo)** | `site/` | 185+ 篇 | 包含 Android 与 Web 全部最新章节，支持全文检索、Mermaid 图表与 KaTeX 公式 |
+| **Android 逆向工程 Cookbook** | `site/content/android/` | 107 篇 | 6 大章节：快速入门、实战配方、工具指南、案例研究、参考资料、附录 |
+| **Web 逆向工程 Cookbook** | `site/content/web/` | 78 篇 | 12 大章节：快速入门、基础原理、工具、基础/进阶配方、案例、工程化、脚本、速查表、模板、排障、资源 |
+| **AI 反混淆挑战靶场** | `challenges/llm-deobfuscation/` | 4 阶段挑战 | 含混淆 `.so` 二进制、C 源码与本地校验器，实测 OLLVM + Anti-Agent 攻防 |
+| **Android 实验演练工程** | `android_reversing/playground/` | 2 套工程 | `jni/` 基础演练与 `risk-control-sdk/` 风控 SDK 编译实战 |
 
----
-
-## 快速启动
-
-### 1. Android 逆向工程
-
-```bash
-# 进入 Android 项目目录
-cd android_reversing
-
-# 创建虚拟环境 (推荐)
-python3 -m venv venv
-source venv/bin/activate  # macOS/Linux
-# venv\Scripts\activate   # Windows
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 启动 MkDocs 服务器
-mkdocs serve
-
-# 访问 http://127.0.0.1:8000
-```
-
-### 2. Web 逆向工程
-
-```bash
-# 进入 Web 项目目录
-cd web_reversing
-
-# 创建虚拟环境 (推荐)
-python3 -m venv venv
-source venv/bin/activate  # macOS/Linux
-# venv\Scripts\activate   # Windows
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 启动 MkDocs 服务器
-mkdocs serve
-
-# 访问 http://127.0.0.1:8000
-```
+> **在线直接阅读**：无需本地安装任何环境，可直接访问 **[https://overkazaf.github.io/reverse_engineering/](https://overkazaf.github.io/reverse_engineering/)**。
 
 ---
 
-## 生成 PDF 文档
+## 1. 本地启动 Hugo 文档主站（推荐）
 
-使用项目根目录的统一 PDF 生成脚本，所有 PDF 输出到 `output/` 目录：
+所有最新章节（如 eBPF、KernelSU、Boot Image/GKI、OLLVM 深度反混淆、Android 版本安全演进、Play Integrity & Key Attestation、JADX 指南、AI 辅助反混淆等）均维护在 `site/content/` 下。
+
+### 安装 Hugo Extended
+
+必须安装 **Hugo Extended** 版本（支持 SCSS 编译，CI 使用版本为 `v0.147.7`）：
 
 ```bash
-# 安装 PDF 生成依赖
+# macOS (Homebrew)
+brew install hugo
+
+# Ubuntu / Debian (下载官方 Extended deb 包)
+HUGO_VERSION=0.147.7
+wget https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
+sudo dpkg -i hugo_extended_${HUGO_VERSION}_linux-amd64.deb
+
+# Windows (Scoop / Winget)
+winget install Hugo.Hugo.Extended
+```
+
+### 初始化主题并启动预览
+
+```bash
+# 1. 初始化 FixIt 主题 Git 子模块
+git submodule update --init --recursive
+
+# 2. 进入站点目录启动开发服务器
+cd site
+hugo server -D
+
+# 3. 浏览器访问
+# http://localhost:1313/reverse_engineering/
+```
+
+### 构建生产环境静态站点
+
+```bash
+cd site
+hugo --gc --minify
+# 构建产物输出在 site/public/ 目录
+```
+
+---
+
+## 2. 运行实战靶场与演练工程
+
+### LLM 反混淆挑战靶场 (`challenges/llm-deobfuscation`)
+
+```bash
+cd challenges/llm-deobfuscation
+
+# 查看规则说明
+cat README.md
+
+# 导出反汇编（或使用 IDA Pro / Ghidra 打开 llm_challenge.so）
+objdump -d llm_challenge.so > challenge.asm
+
+# 编译并运行测试程序验证你的 20 字节输入
+gcc -o test_challenge test_challenge.c -L. -lllm_challenge -Wl,-rpath,.
+./test_challenge
+```
+
+### 风控 SDK 原型演练 (`android_reversing/playground/risk-control-sdk`)
+
+```bash
+cd android_reversing/playground/risk-control-sdk
+mkdir -p build && cd build
+cmake .. && make
+ctest --output-on-failure
+```
+
+---
+
+## 3. 生成离线 PDF 电子书
+
+根目录提供统一的 `generate_pdf.py` 脚本，输出 PDF 至 `output/` 目录（线上静态站点同步存放于 `site/static/pdf/`）：
+
+```bash
+# 安装 Python 依赖
 pip install mistune weasyprint pillow pyyaml
 
-# 生成 Android PDF
+# 生成 Android / Web / 全部 PDF
 python generate_pdf.py android
-
-# 生成 Web PDF
 python generate_pdf.py web
-
-# 生成两个项目的 PDF
-python generate_pdf.py all
-
-# 使用更多并行进程加速
 python generate_pdf.py all -w 8
 
-# 禁用缓存（文件修改后）
-python generate_pdf.py android --no-cache
-
-# 自动修复格式问题
-python generate_pdf.py web --fix-files
+# 禁用缓存强制全量重新渲染
+python generate_pdf.py all --no-cache
 ```
 
-**输出位置：**
-```
-output/
-├── android_reverse_engineering_cookbook.pdf  # Android PDF
-├── web_reverse_engineering_cookbook.pdf      # Web PDF
-├── android_debug.html                        # 调试用 HTML
-└── web_debug.html                            # 调试用 HTML
-```
+### WeasyPrint 系统依赖安装（如遇报错）
 
----
-
-## 构建静态网站
-
-```bash
-# Android 项目
-cd android_reversing && mkdocs build
-# 输出目录: site/
-
-# Web 项目
-cd web_reversing && mkdocs build
-# 输出目录: site/
-```
-
----
-
-## 项目结构
-
-```
-reverse_engineering/
-├── README.md                   # 项目总体介绍
-├── QUICK_START.md              # 本文件 - 快速开始指南
-├── generate_pdf.py             # 统一 PDF 生成脚本
-├── output/                     # PDF 统一输出目录
-│   ├── android_reverse_engineering_cookbook.pdf
-│   └── web_reverse_engineering_cookbook.pdf
-│
-├── android_reversing/          # Android 逆向工程
-│   ├── docs/
-│   │   ├── 00-Quick-Start/     # 快速入门
-│   │   ├── 01-Recipes/         # 实战食谱
-│   │   │   ├── Automation/     # 自动化与爬虫
-│   │   │   ├── Network/        # 网络分析
-│   │   │   ├── Scripts/        # Frida 脚本
-│   │   │   └── Unpacking/      # 脱壳与修复
-│   │   ├── 02-Tools/           # 工具详解
-│   │   ├── 03-Case-Studies/    # 案例研究
-│   │   ├── 04-Reference/       # 参考资料
-│   │   └── 05-Appendix/        # 附录
-│   ├── playground/             # 实践代码
-│   ├── mkdocs.yml              # MkDocs 配置
-│   └── README_FINAL.md         # Android 项目说明
-│
-└── web_reversing/              # Web 逆向工程
-    ├── docs/
-    │   ├── 00-Quick-Start/     # 快速入门
-    │   ├── 01-Foundations/     # 基础原理
-    │   ├── 02-Tooling/         # 工具指南
-    │   ├── 03-Basic-Recipes/   # 基础食谱
-    │   ├── 04-Advanced-Recipes/# 高级食谱
-    │   ├── 05-Case-Studies/    # 案例研究
-    │   ├── 06-Engineering/     # 工程化
-    │   ├── 07-Scripts/         # 脚本范例
-    │   ├── 08-Cheat-Sheets/    # 速查表
-    │   ├── 09-Templates/       # 模板
-    │   ├── 10-Troubleshooting/ # 故障排除
-    │   └── 11-Resources/       # 资源链接
-    ├── mkdocs.yml              # MkDocs 配置
-    └── README.md               # Web 项目说明
-```
-
----
-
-## 内容概览
-
-### Android 逆向工程
-
-| 章节 | 内容 |
-|------|------|
-| **Quick-Start** | 环境配置、工具安装 |
-| **Recipes** | Frida 脚本、网络分析、脱壳修复、自动化爬虫 |
-| **Tools** | Frida、Unidbg、Xposed、IDA Pro、Ghidra |
-| **Case-Studies** | 音乐 App、视频 DRM、社交反爬、风控 SDK |
-| **Reference** | ARM 汇编、Smali 语法、ART 运行时 |
-| **Appendix** | 术语表、资源链接 |
-
-### Web 逆向工程
-
-| 章节 | 内容 |
-|------|------|
-| **Quick-Start** | 环境配置、工具安装 |
-| **Foundations** | HTTP/HTTPS、JavaScript、浏览器架构、WebAssembly |
-| **Tooling** | Chrome DevTools、Burp Suite、Puppeteer、AST 工具 |
-| **Basic-Recipes** | JS Hook、断点调试、请求拦截 |
-| **Advanced-Recipes** | JSVMP 分析、反指纹、验证码绕过 |
-| **Case-Studies** | 电商、社交媒体、金融网站 |
-| **Engineering** | 分布式爬虫、代理池、Docker 部署 |
-| **Cheat-Sheets** | 常用命令速查 |
-| **Templates** | 脚本模板、配置模板 |
-| **Troubleshooting** | 常见问题解决 |
-
----
-
-## 核心工具
-
-### Android 工具
-
-| 工具 | 用途 |
-|------|------|
-| **Frida** | 动态插桩框架，Hook Java/Native 函数 |
-| **Unidbg** | Native 库模拟执行，无需真机 |
-| **Xposed** | 系统级 Hook 框架 |
-| **IDA Pro** | 静态逆向分析 |
-| **Ghidra** | 开源逆向工程工具 |
-
-### Web 工具
-
-| 工具 | 用途 |
-|------|------|
-| **Chrome DevTools** | 浏览器调试、网络分析 |
-| **Burp Suite** | Web 请求拦截与修改 |
-| **Puppeteer/Playwright** | 无头浏览器自动化 |
-| **Babel/AST** | JavaScript 代码分析与转换 |
-| **Wireshark** | 网络协议分析 |
-
----
-
-## 常见问题
-
-### Q: MkDocs 启动失败？
-
-检查是否安装了所有依赖：
-```bash
-pip install -r requirements.txt
-```
-
-### Q: PDF 生成失败？
-
-确保安装了 WeasyPrint 的系统依赖：
 ```bash
 # macOS
 brew install cairo pango gdk-pixbuf libffi
 
-# Ubuntu/Debian
-sudo apt-get install build-essential python3-dev python3-pip \
-    python3-setuptools python3-wheel python3-cffi libcairo2 \
-    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 \
+# Ubuntu / Debian
+sudo apt-get update && sudo apt-get install -y \
+    build-essential python3-dev python3-cffi libcairo2 \
+    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 \
     libffi-dev shared-mime-info
-
-# Windows
-# 使用 GTK+ for Windows Runtime Environment Installer
-```
-
-### Q: 如何部署到 GitHub Pages？
-
-```bash
-# 构建并部署
-mkdocs gh-deploy
-```
-
-### Q: 端口被占用？
-
-```bash
-# 使用其他端口
-mkdocs serve -a 127.0.0.1:8080
 ```
 
 ---
 
-## 技术栈
+## 4. 历史 MkDocs 目录说明（归档兼容）
 
-| 类别 | 技术 |
-|------|------|
-| **文档系统** | MkDocs + Material 主题 |
-| **PDF 生成** | WeasyPrint + markdown2 |
-| **语言** | Python 3.8+ |
-| **格式** | Markdown (CommonMark) |
+仓库中的 `android_reversing/docs/` 与 `web_reversing/docs/` 为早期迁移至 Hugo 前的 MkDocs 版本归档。若仍需在旧目录调试 MkDocs，可执行：
+
+```bash
+cd android_reversing   # 或 cd web_reversing
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+mkdocs serve -a 127.0.0.1:8000
+```
+
+> **提示**：日常阅读与文档贡献请统一以 `site/content/` 下的 Hugo 文档为准。
 
 ---
 
-## 联系方式
+## 5. 内容结构速览
 
+### Android 逆向工程 (`site/content/android/`)
+
+| 章节目录 | 核心内容 |
+|----------|----------|
+| `00-Quick-Start/` | 阅读导引、5 分钟环境配置（含 Android 14+ 系统证书挂载）、10 分钟第一次 Frida Hook |
+| `01-Recipes/` | **7 大实战配方库**：`Network`（抓包/密码学/TLS/JA3/JA4）、`Anti-Detection`（Frida & Xposed 反调试/加固识别/设备指纹/Play Integrity & Key Attestation/验证码）、`Unpacking`（脱壳/SO 修复/字符串与 SO 反混淆）、`Analysis`（工作流/动静态分析/eBPF 实战/OLLVM/VMP/OB & JSVMP/AI 辅助反混淆）、`Native`（JNI/SO 编译）、`Scripts`（Frida/eBPF/Objection/C 仿真脚本）、`Automation`（群控/动态代理池/Scrapy 分布式/容器化） |
+| `02-Tools/` | **动态工具**（Frida、Unidbg、Xposed/LSPosed、KernelSU、eBPF 指南与内部原理）、**静态工具**（JADX、IDA Pro、Ghidra、Radare2）、**速查表**（ADB） |
+| `03-Case-Studies/` | 反分析综合对抗、音乐 App、社交风控、App 加密协议、视频 DRM、Unity Il2Cpp、Flutter、银行木马分析 |
+| `04-Reference/` | **Foundations**（APK/组件/Manifest/DEX/Smali/ELF/ART/Binder/SELinux/Boot & GKI/ARM64/Android 4.4–15 安全演进/二进制工具链/TOTP）、**Advanced**（沙箱/AOSP 定制与改机/Rootfs/Magisk & LSPosed 原理/花指令与 OLLVM/SO 反调试与仿真）、**Engineering**（群控 vs API 选型/风控 SDK/Redis/消息队列/Hive/HBase/Spark/Flink） |
+| `05-Appendix/` | GitHub 开源项目精选、学习资源、CTF 平台、术语表、配方编号系统（v2.1） |
+
+### Web 逆向工程 (`site/content/web/`)
+
+| 章节目录 | 核心内容 |
+|----------|----------|
+| `00-Quick-Start/` | 学习路线、第一个 JS Hook、解密 API 参数、简单验证码识别 |
+| `01-Foundations/` | HTTP/HTTPS、TLS 握手、浏览器多进程架构、JS 核心语法与事件循环、DOM/BOM、Cookie/Storage、CORS、Ajax、Wasm 基础 |
+| `02-Tooling/` | Chrome DevTools、Burp Suite、Charles、Fiddler、Wireshark、Puppeteer & Playwright、Selenium、AST 工具、Node.js 调试、V8 引擎工具 (`d8`/Bytecode/Heap) |
+| `03-Basic-Recipes/` | 标准化逆向工作流、高级断点与反反调试、JS Hook & Proxy 劫持、API 签名逆向、加密算法识别、动态参数追踪、WebSocket 二进制协议逆向 |
+| `04-Advanced-Recipes/` | JS OB 反混淆、JSVMP 虚拟机保护还原、WebAssembly 逆向、反爬虫深度剖析、浏览器指纹/Canvas/WebRTC/TLS 指纹伪造、验证码突破、前端加固、CSP 绕过、HTTP/2 & HTTP/3、PWA & Service Worker |
+| `05-Case-Studies/` | 电商平台、社交媒体、金融高风控站点、视频流媒体 DRM、新闻聚合、搜索引擎采集实战 |
+| `06-Engineering/` | 分布式爬虫架构、高可用代理池、多模数据存储、消息队列解耦、Docker 部署、Prometheus/Grafana 监控告警、通用反反爬框架 |
+| `07-Scripts/` ~ `11-Resources/` | 即用 Hook/AST/自动化/算法识别脚本库、5 大速查表、5 套工程模板、6 类故障排查指南、开源仓库与 FAQ |
+
+---
+
+## 联系方式与许可证
+
+- **Author**: +5 (`overkazaf`)
 - **Email**: overkazaf@gmail.com
-- **WeChat**: _0xAF_
-
----
-
-## 许可证
-
-MIT License - 仅供学习和研究使用
-
----
-
-**Happy Reversing!**
+- **GitHub**: [https://github.com/overkazaf/reverse_engineering](https://github.com/overkazaf/reverse_engineering)
+- **License**: [MIT License](./LICENSE)（仅供合法授权学习与安全研究使用）

@@ -5,78 +5,62 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.1.0] - 2026-12-22
+
+### Added - 新增
+- **Android 静态分析与现代攻防核心章节**：
+  - 新增《JADX 静态分析与高级反编译指南》（`site/content/android/02-Tools/Static/jadx_guide.md`），涵盖反混淆引擎、`jadx-script` 自动化、畸形 DEX 排障与 JDWP 联调，修复站内多处既有引用。
+  - 新增《AI / LLM 辅助逆向工程与反混淆对抗实战》（`site/content/android/01-Recipes/Analysis/llm_assisted_deobfuscation.md`），系统剖析 MCP 逆向工具链、四维混淆能力边界与 Anti-Agent 蜜罐对抗，并打通 `challenges/llm-deobfuscation` 靶场。
+  - 新增《Play Integrity 与硬件密钥证明 (Key Attestation) 深度对抗》（`site/content/android/01-Recipes/Anti-Detection/play_integrity_and_key_attestation.md`），填补 TEE/StrongBox X.509 密钥证明与现代设备完整性检测空白。
+- **Hugo 内部链接智能解析钩子**：
+  - 新增 `site/layouts/_default/_markup/render-link.html`，通过 `.Page.GetPage` 与 `relURL` 自动将站内 `.md` 交叉引用、相对页面路径与静态资源解析为规范化永久链接，消除跨层级与分页 404 问题。
+- **子工程导航与全套 Web 栏目索引**：
+  - 新增 `android_reversing/README.md`，明确 `playground/` 实验演练工程与 `site/content/android/` 主站关系。
+  - 补全 Web 手册全部 8 个空白章节 `_index.md`（`01-Foundations` ~ `07-Scripts`、`11-Resources`）的体系导读与文章导航列表。
+
+### Changed - 变更与深度补强
+- **全面更新项目入口文档**：重写根目录 `README.md`、`QUICK_START.md`、`web_reversing/README.md` 与 Hugo 首页 `site/content/_index.md`，同步最新 185+ 篇文章架构、靶场指引与配方编号系统 v2.1（`numbering.md`）。
+- **深度扩充 8 篇薄弱存量章节**：
+  - Android：扩充 `intro.md`、`setup.md`（补充 Android 14+ APEX 系统证书注入与现代 Root 方案对比）、`ja3_fingerprinting.md`（补充 GREASE 处理、提取代码与 `curl_cffi`/uTLS 伪造实战）、`Engineering/message_queues.md`（补充签名 RPC 与采集调度生产级实现）。
+  - Web：扩充 `wireshark_guide.md`（补充 BoringSSL KeyLog 提取、QUIC 解密与 `tshark` 自动化）、`v8_tools.md`（补充 Ignition 字节码指令集解读与 Heap Snapshot 密钥提取）、`burp_suite_guide.md`（补充上游 TLS 指纹代理链与 Montoya API 自动签名）、`selenium_guide.md`（补充 CDP `Runtime.enable` 检测原理、BiDi 拦截与无 WebDriver 替代方案）。
+
+### Fixed - 修复
+- 修复 `site/content/android/_index.md` 遗漏 `Native` 分类及 `Foundations` / `Advanced` / `Appendix` 共 9 篇核心文章的导航缺失问题。
+- 修复 Android 与 Web 各章节 `_index.md` 及正文中的全部失效链接、指向自身的相对链接、残余 `TODO` 占位符、失效图片引用与伪代码误解析链接。
+- 修正 `scripts/cross-post/devto.py` 顶部 CLI 子命令用法说明与 `web/10-Troubleshooting/_index.md` 中的占位仓库链接。
+
+---
+
+## [2.0.0] - 2026-10-15
+
+### Added - 新增
+- **LLM 反混淆实战挑战靶场**（`challenges/llm-deobfuscation/`）：基于四阶段链式 `verify_key()` 的 OLLVM（CFF / BCF+MBA / IS+CFF+BCF）与 Anti-Agent 蜜罐逆向挑战赛题及编译产物 `llm_challenge.so`。
+- **内核与系统安全重磅专题**：
+  - 新增 eBPF 系列 4 篇章节（`ebpf_guide`、`ebpf_internals`、`ebpf_android_reversing`、`ebpf_scripts`）。
+  - 新增 KernelSU 系列（`kernelsu_guide`、`kernelsu_internals`）与 `boot_image_and_gki` 启动镜像/GKI 详解。
+  - 新增 `android_version_security_evolution`（Android 4.4 至 Android 15 安全机制演进全景）。
+  - 新增 `junk_code_and_ollvm_obfuscation` 并大幅扩充 `ollvm_deobfuscation` 与 `so_obfuscation_deobfuscation`。
+- **自动化分发与导航增强**：
+  - 新增 Hugo + FixIt 全站架构（`site/`）与 GitHub Pages 自动部署流水线（`.github/workflows/hugo.yml`）。
+  - 新增 Dev.to 文章自动同步脚本与工作流（`scripts/cross-post/devto.py`、`.github/workflows/cross-post.yml`）。
+  - 为全部案例研究与核心配方补充结构化「策略总结（Strategy Summary）」与 Android 18 个栏目 `_index.md` 导读。
+
+### Changed - 变更
+- 将 Android 与 Web 双手册统一迁移整合至 `site/content/` Hugo 内容体系，采用场景驱动的 Cookbook 配方式目录结构。
+
+---
+
 ## [1.0.0] - 2025-12-20
 
 ### Added - 新增
-
-#### Android 逆向工程
-- 基础原理文档 (00-Foundations)
-  - APK 结构分析
-  - DEX 文件格式
-  - ARM 汇编基础
-- 工具指南 (01-Tooling)
-  - Frida 使用指南
-  - Xposed 框架
-  - IDA Pro / Ghidra 分析
-  - Unidbg 模拟执行
-- 实战技术 (02-Techniques)
-  - Hook 技术
-  - 脱壳技术
-  - 反混淆方法
-  - 加密分析
-- 高阶专题 (03-Advanced-Topics)
-  - VMP 保护分析
-  - OLLVM 混淆
-  - 反调试对抗
-- 工程化实践 (04-Engineering)
-  - 分布式爬虫
-  - 消息队列
-  - Docker 容器化
-- 案例研究 (05-Case-Studies)
-  - 音乐应用逆向
-  - 视频应用分析
-  - 社交应用研究
-- 数据分析 (06-Data-Analysis)
-- 脚本范例 (07-Scripts)
-- 其他资源 (08-Others)
-
-#### Web 逆向工程
-- 基础原理文档 (00-Foundations)
-  - HTTP/HTTPS 协议
-  - JavaScript 基础
-  - 浏览器架构
-- 工具指南 (01-Tooling)
-  - Burp Suite
-  - Chrome DevTools
-  - Puppeteer/Playwright
-- 实战技术 (02-Techniques)
-  - JS 反混淆
-  - API 逆向
-  - 验证码绕过
-- 高阶专题 (03-Advanced-Topics)
-  - JSVMP 分析
-  - 反爬虫对抗
-  - 浏览器指纹
-- 工程化实践 (04-Engineering)
-  - 分布式爬虫系统
-  - 代理池管理
-  - Docker 部署
-- 案例研究 (05-Case-Studies)
-  - 电商网站
-  - 社交平台
-  - 金融网站
-- 脚本范例 (06-Scripts)
-- 其他资源 (07-Others)
-
-#### 项目基础设施
-- MkDocs 文档系统配置
-- PDF 生成脚本
-- 项目 README 和快速开始指南
+- 初始化 Android 逆向工程与 Web 逆向工程双子项目知识库（MkDocs 版本）。
+- 完成基础原理、主流工具指南、常见实战技术、分布式工程实践与首批行业案例分析。
+- 提供基于 WeasyPrint 的统一离线 PDF 电子书生成脚本 `generate_pdf.py` 及 JNI / 风控 SDK `playground/` 实验代码。
 
 ---
 
 ## 版本说明
 
-- **Major (主版本号)**: 重大更新，可能包含不兼容的更改
-- **Minor (次版本号)**: 新增功能，向后兼容
-- **Patch (修订号)**: Bug 修复和小改进
+- **Major (主版本号)**: 架构升级或目录组织重大重构
+- **Minor (次版本号)**: 新增专题章节、靶场模块或核心特性
+- **Patch (修订号)**: 勘误修复、断链清理与细节优化

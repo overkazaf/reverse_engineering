@@ -1802,8 +1802,8 @@ if (SSL_CTX_set_verify) {
 
 ### 参考资料
 
-- [JNI 函数速查](../../04-Reference/Foundations/jni_reference.md)
-- [常见加密算法识别](../../04-Reference/Foundations/crypto_algorithms.md)
+- [JNI 开发原理与函数交互](../Native/jni_development.md)
+- [密码学算法识别与分析](../Network/crypto_analysis.md)
 
 ---
 

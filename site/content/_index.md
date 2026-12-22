@@ -1,7 +1,8 @@
 ---
 title: "逆向工程 Cookbook"
 date: 2025-03-03
-tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆"]
+lastmod: 2026-12-22
+tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eBPF", "LLM"]
 ---
 
 ## 写在前面
@@ -26,39 +27,52 @@ tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆"]
 
 无论你是**安全研究员**、**渗透测试工程师**、**数据工程师**，还是对底层技术充满好奇的**开发者**，本书都将为你提供从入门到进阶的完整路径。
 
-我们采用"**配方式**"的组织结构，每个章节都是一个独立的实战案例，你可以按需阅读，也可以系统学习。书中涵盖了**网络抓包**、**加密分析**、**反检测对抗**、**脱壳修复**、**动态分析**等核心主题，并配有大量可直接运行的代码示例。
+我们采用"**配方式**"的组织结构，每个章节都是一个独立的实战案例，你可以按需阅读，也可以系统学习。书中涵盖了**网络抓包**、**加密分析**、**反检测对抗**、**脱壳修复**、**内核级动态追踪**与**AI 辅助逆向**等核心主题，并配有大量可直接运行的代码示例。
 
 我们的目标是：*让你读完每一个配方后，都能立即动手实践*。
 
 ---
 
-## 两本实战手册
+## 两本实战手册 + 一个实战靶场
 
-### [Android 逆向工程 Cookbook](android/)
+### [Android 逆向工程 Cookbook](/reverse_engineering/android/)
 
-从入门到精通的 Android 逆向与安全分析实战手册。
+从入门到精通的 Android 逆向与安全分析实战手册（**107 篇深度文档**）。
 
 **核心内容：**
-- **工具指南**：Frida、Xposed、Unidbg、IDA Pro、Ghidra 等
-- **实战配方**：脱壳、反混淆、Native Hook、TLS 指纹等 35+ 配方
-- **案例研究**：音乐 App、Unity 游戏、Flutter 应用、恶意软件分析
-- **基础知识**：DEX 格式、Smali 语法、ARM 汇编、ART 运行时
+- **工具与内核原理**：Frida、Xposed/LSPosed、Unidbg、KernelSU、eBPF、JADX、IDA Pro、Ghidra
+- **实战配方 (42+ 篇)**：脱壳修复、OLLVM/VMP 反混淆、AI/LLM 辅助逆向、Play Integrity & Key Attestation、TLS/JA3/JA4 指纹
+- **案例研究 (8 篇)**：音乐 App、视频 DRM、社交风控、加密协议、Unity 游戏、Flutter 应用、恶意木马分析
+- **系统参考体系**：DEX/Smali/ELF/ART/Binder/SELinux/Boot & GKI、Android 4.4–15 安全演进、AOSP 改机与风控 SDK
 
-[进入 Android 手册 →](android/) | [下载 PDF (5.6MB)](pdf/android_reverse_engineering_cookbook.pdf)
+[进入 Android 手册 →](/reverse_engineering/android/) | [下载 PDF (5.6MB)](/reverse_engineering/pdf/android_reverse_engineering_cookbook.pdf)
 
 ---
 
-### [Web 逆向工程 Cookbook](web/)
+### [Web 逆向工程 Cookbook](/reverse_engineering/web/)
 
-从入门到精通的 Web 逆向与数据采集实战手册。
+从入门到精通的 Web 逆向与数据采集实战手册（**78 篇深度文档**）。
 
 **核心内容：**
-- **工具指南**：DevTools、Burp Suite、Puppeteer、Playwright 等
-- **实战配方**：JS 反混淆、验证码绕过、浏览器指纹、WebAssembly 逆向
-- **案例研究**：电商、社交媒体、金融、视频流媒体平台
-- **工程实践**：分布式爬虫、代理池管理、Docker 部署、监控告警
+- **底层与工具链**：浏览器多进程与 V8 字节码、DevTools、Burp Suite、Wireshark、Playwright、Babel AST
+- **实战配方**：JS OB 反混淆、JSVMP 虚拟机保护、WebAssembly 逆向、浏览器/Canvas/WebRTC/TLS 指纹、HTTP/2 & HTTP/3
+- **案例研究**：电商、社交媒体、金融高风控、视频流媒体、新闻聚合与搜索引擎平台
+- **工程实践与脚手架**：分布式爬虫、动态代理池、消息队列、Docker 部署、监控告警、即用脚本库与故障排查手册
 
-[进入 Web 手册 →](web/) | [下载 PDF (4.2MB)](pdf/web_reverse_engineering_cookbook.pdf)
+[进入 Web 手册 →](/reverse_engineering/web/) | [下载 PDF (4.2MB)](/reverse_engineering/pdf/web_reverse_engineering_cookbook.pdf)
+
+---
+
+### [AI 反混淆实战挑战靶场 (LLM Deobfuscation Challenge)](/reverse_engineering/android/01-recipes/analysis/llm_assisted_deobfuscation/)
+
+读完理论，来试试真刀真枪的对抗！仓库内置 [`challenges/llm-deobfuscation`](https://github.com/overkazaf/reverse_engineering/tree/master/challenges/llm-deobfuscation) 四阶段链式 `verify_key()` 逆向挑战：
+
+- **FLAG 1 (`CFF`)**：8 状态控制流平坦化恢复
+- **FLAG 2 (`BCF + MBA`)**：不透明谓词剥离与混合布尔算术化简
+- **FLAG 3 (`IS + CFF + BCF`)**：多维叠加高强度 OLLVM 复合混淆突破
+- **FLAG 4 (`Anti-Agent Trap`)**：专门针对纯 AI Agent 设计的蜜罐伪常量、叙事锚定与环境盐陷阱
+
+[阅读 AI 辅助反混淆专题 →](/reverse_engineering/android/01-recipes/analysis/llm_assisted_deobfuscation/) | [获取靶场二进制与源码 →](https://github.com/overkazaf/reverse_engineering/tree/master/challenges/llm-deobfuscation)
 
 ---
 
@@ -68,10 +82,10 @@ tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆"]
 
 | 手册 | 大小 | 下载链接 |
 |------|------|----------|
-| **Android 逆向工程 Cookbook** | 5.6 MB | [点击下载](pdf/android_reverse_engineering_cookbook.pdf) |
-| **Web 逆向工程 Cookbook** | 4.2 MB | [点击下载](pdf/web_reverse_engineering_cookbook.pdf) |
+| **Android 逆向工程 Cookbook** | 5.6 MB | [点击下载](/reverse_engineering/pdf/android_reverse_engineering_cookbook.pdf) |
+| **Web 逆向工程 Cookbook** | 4.2 MB | [点击下载](/reverse_engineering/pdf/web_reverse_engineering_cookbook.pdf) |
 
-> PDF 版本定期更新，包含最新内容。
+> PDF 版本定期更新，也可使用根目录 `python generate_pdf.py all` 本地构建。
 
 ---
 
@@ -81,16 +95,16 @@ tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆"]
 
 | 角色 | 推荐路径 |
 |------|----------|
-| **新手入门** | 快速入门(Q) → 基础知识(F) → 工具指南(T01-T06) → 入门配方(R01-R08) |
-| **安全研究员** | 反检测(R14-R18) → 脱壳技术(R09-R13) → 高级反混淆(R19-R22) → 案例分析(C) |
-| **数据工程师** | 网络分析(R02, R11, R23-R25) → 自动化(R28-R35) → 工程实践(E) |
+| **新手入门** | 快速入门(`Q01-Q03`) → 基础知识(`F01-F16`) → 工具指南(`T01-T15`) → 入门配方(`R01-R08`) |
+| **安全研究员** | 反检测(`R14-R18, R42`) → 脱壳修复(`R09-R13`) → 高级反混淆与 AI 逆向(`R19-R22, R36-R41`) → 案例分析(`C01-C08`) |
+| **数据工程师** | 网络与指纹(`R02, R11, R23-R25`) → 自动化采集(`R28-R35, R40`) → 工程实践(`E01-E10`) |
 
 ### Web 逆向
 
 | 角色 | 推荐路径 |
 |------|----------|
 | **新手入门** | 快速入门 → 基础知识 → 工具指南 → 基础配方 |
-| **安全研究员** | 进阶配方 → 案例分析 → 问题排查 |
+| **安全研究员** | 进阶配方(OB/JSVMP/Wasm/指纹) → 案例分析 → 问题排查 |
 | **数据工程师** | 基础配方 → 工程实践 → 脚本集合 → 项目模板 |
 
 ---

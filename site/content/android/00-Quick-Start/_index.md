@@ -9,6 +9,9 @@ weight: 1
 
 欢迎！这个指南将帮助你在 **10 分钟内**完成第一次 Android 逆向分析。
 
+> - 初次阅读本书？可先浏览 **[关于本书](./intro/)** 了解章节编排与阅读方法。
+> - 尚未配置设备与工具？请先按照 **[环境配置指南](./setup/)** 完成 ADB、Root、系统证书与 Frida 部署。
+
 ---
 
 ## 你将学到什么
@@ -303,7 +306,7 @@ adb forward tcp:27042 tcp:27042
 | ---------------------- | ---------------------------------------------------------------- |
 | **Frida 官方文档**     | https://frida.re/docs/                                           |
 | **Frida CodeShare**    | https://codeshare.frida.re/ (社区脚本)                           |
-| **本 Cookbook 脚本库** | [Frida 脚本示例](../01-recipes/scripts/frida_script_examples/) |
+| **本 Cookbook 脚本库** | [Frida 常用脚本](../01-recipes/scripts/frida_common_scripts/) |
 
 ---
 

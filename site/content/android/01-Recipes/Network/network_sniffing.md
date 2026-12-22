@@ -98,9 +98,16 @@ java -jar burpsuite_community.jar
 
 4. 点击 _OK_ 保存
 
-![Burp Proxy配置](../../images/burp_proxy_config.png)
+```text
+[Burp Proxy Listener 配置示意]
+┌────────────────────────────────────────────────┐
+│ Binding                                        │
+│   Bind to port:    8888                        │
+│   Bind to address: (*) All interfaces          │
+└────────────────────────────────────────────────┘
+```
 
-_验证_：浏览器访问 `http://YOUR_PC_IP:8888`，应该看到 Burp 的错误页面（表示代理工作正常）
+_验证_：浏览器访问 `http://YOUR_PC_IP:8888`，应该看到 Burp 的欢迎页面（表示代理监听正常）
 
 </details>
 
@@ -475,7 +482,7 @@ _可能原因_：
 ### 工具深入
 
 - _[Frida 完整指南](../../02-Tools/Dynamic/frida_guide.md)_
-- _[Burp Suite 使用技巧]_ - TODO，一个比较流氓的工具
+- _[Burp Suite 实战指南](../../../web/02-Tooling/burp_suite_guide.md)_ - 请求重放、Match & Replace 与自动签名插件
 
 ### 案例分析
 

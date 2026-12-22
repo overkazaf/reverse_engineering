@@ -122,7 +122,6 @@ function generateSign(params) {
 // 签名生成逻辑
 }
 ```
-````
 
 ### 3. 加密算法识别
 
@@ -154,7 +153,7 @@ function generateSign(params) {
 
 ### 2. docs/crypto_analysis.md
 
-```markdown
+````markdown
 # 加密分析文档
 
 ## 密码加密
@@ -183,7 +182,7 @@ padding: CryptoJS.pad.Pkcs7
 
 return encrypted.toString();
 }
-````
+```
 
 ### Python 实现
 
@@ -495,7 +494,7 @@ print("\n✅ 数据已保存到 data/results/output.json")
 
 if __name__ == '__main__':
 main()
-````
+```
 
 ### 4. test_cases/test_decrypt.py
 
@@ -604,7 +603,6 @@ unittest.main()
 ```bash
 pip install -r requirements.txt
 ```
-````
 
 ### 2. 配置参数
 
@@ -705,7 +703,7 @@ pyjwt>=2.8.0
 beautifulsoup4>=4.12.0
 pytest>=7.4.0
 python-dotenv>=1.0.0
-````
+```
 
 ### 7. .env.example
 

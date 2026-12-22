@@ -998,4 +998,5 @@ console.log("检测到的算法:", algorithms);
 
 - [JavaScript Hook 脚本](javascript_hook_scripts.md)
 - [调试技巧与断点设置](../03-Basic-Recipes/debugging_techniques.md)
-- [常见加密算法分析](../03-Algorithms/common_crypto_algorithms.md)
+- [加密算法识别实战](../03-Basic-Recipes/crypto_identification.md)
+- [加密常量与特征签名速查](../08-Cheat-Sheets/crypto_signatures.md)

@@ -296,7 +296,7 @@ logger.info(f"Operation took {time.time() - start:.2f}s")
 
 如果以上内容无法解决您的问题:
 
-1. 查看 [GitHub Issues](https://github.com/your-repo/issues)
+1. 查看 [GitHub Issues](https://github.com/overkazaf/reverse_engineering/issues)
 2. 提交新的 Issue (附带详细错误日志)
 3. 加入社区讨论
 4. 查看官方文档
