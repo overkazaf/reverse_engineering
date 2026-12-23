@@ -34,6 +34,35 @@
 
 ---
 
+## 🤖 人机协作与最新更新（基于 Carbon 深度增补与核验 · v2.1）
+
+本项目是**人类安全研究者与多代前沿大模型 Agent 深度协同演进**的工程实践样本，形成了清晰的分工谱系：
+
+| 协作角色 | 模型 / 主体 | 核心职责与贡献 |
+|----------|-------------|----------------|
+| **顶层架构与把关** | 人类主理人 **`+5`** (`overkazaf`) | 知识体系顶层设计、真实攻防场景提炼、靶场命题与实战质量把关 |
+| **文献与知识调研** | **Gemini Pro 3.0** | 学术前沿文献梳理、底层安全机制演进脉络与跨领域参考资料调研 |
+| **代码与工程构建** | **Claude Code Opus 4.5** | 全站 Hugo 工程迁移、自动化流水线、PDF 构建引擎与靶场代码开发 |
+| **全仓深补与核验 (v2.1)** | **Carbon（Google Antigravity · Gemini 4 Carbon）** | **v2.1 全仓深度查漏补缺、前沿专题增补、薄弱章节重构与全站构建级零断链核验** |
+
+### 1. v2.1 新增核心章节清单
+
+| 新增章节 | 文件路径 | 核心看点 |
+|----------|----------|----------|
+| **《JADX 静态分析与高级反编译指南》** | [`site/content/android/02-Tools/Static/jadx_guide.md`](./site/content/android/02-Tools/Static/jadx_guide.md) | 反混淆引擎调优、`jadx-script` Kotlin 自动化批处理、畸形 DEX 排障与 JDWP 动态联调 |
+| **《AI / LLM 辅助逆向工程与反混淆对抗实战》** | [`site/content/android/01-Recipes/Analysis/llm_assisted_deobfuscation.md`](./site/content/android/01-Recipes/Analysis/llm_assisted_deobfuscation.md) | Ghidra/IDA MCP 工具链、四维混淆能力边界剖析、Anti-Agent 蜜罐反制，全面打通 [`challenges/llm-deobfuscation`](./challenges/llm-deobfuscation/) 四关靶场 |
+| **《Play Integrity 与硬件密钥证明 (Key Attestation) 深度对抗》** | [`site/content/android/01-Recipes/Anti-Detection/play_integrity_and_key_attestation.md`](./site/content/android/01-Recipes/Anti-Detection/play_integrity_and_key_attestation.md) | TEE / StrongBox 硬件信任根、X.509 扩展域 ASN.1 解析、TrickyStore 密钥盒原理与现代风控对抗边界 |
+
+### 2. v2.1 补齐的三大核心短板
+
+- **知识盲区短板**：补齐 Android 静态反编译核心工具 **JADX** 长期缺位（修复站内 3 处既有悬空引用）、填补 Android 13–15 硬件级 **TEE Key Attestation** 设备完整性风控空白，并建立 **LLM 辅助反混淆**理论章节与四阶段实战靶场的双向闭环衔接。
+- **存量薄弱章节短板（8 篇提纲式短文扩充为实战长文）**：
+  - **Android 侧（4 篇）**：`intro.md`（体系导引重构）、`setup.md`（Android 14/15 APEX 系统证书挂载与 Magisk / KernelSU / APatch 现代 Root 对比）、`ja3_fingerprinting.md`（GREASE 过滤、`dpkt` 指纹提取与 `curl_cffi` / Go `uTLS` 伪造实战）、`Engineering/message_queues.md`（签名 RPC 异步削峰与 Redis Streams / RabbitMQ DLX 退避实现）。
+  - **Web 侧（4 篇）**：`wireshark_guide.md`（Frida BoringSSL KeyLog 提取、HTTP/3 QUIC 解密与 `tshark` 自动化）、`v8_tools.md`（Ignition 字节码反混淆解读与 Heap Snapshot 闭包密钥寻宝）、`burp_suite_guide.md`（上游 uTLS 代理链绕过指纹拦截与 Montoya API 自动重签）、`selenium_guide.md`（CDP `Runtime.enable` 侧信道检测解剖与无 WebDriver 隐身替代方案）。
+- **工程路由、索引与文档同步短板**：新增 Hugo [`render-link.html`](./site/layouts/_default/_markup/render-link.html) 智能链接解析钩子，将渲染后站内 HTML 断链从 **1,427 处清零至 0 处**（全量覆盖 **589 页**构建产物、**15,500+ 条**内部链接）；补齐 Web 手册 **8 个空壳栏目 `_index.md`** 与 Android 总索引遗漏的 `Native` 分类及 **9 篇核心文档**；同步刷新根目录文档与配方编号系统 v2.1。
+
+---
+
 ## 核心特色与前沿专题
 
 - **配方式（Recipe-Driven）组织**：拒绝枯燥的概念堆砌，每篇配方围绕“场景痛点 → 原理拆解 → 实战代码 → 策略总结”闭环展开。

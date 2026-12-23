@@ -34,6 +34,10 @@ jobs:
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
         run: |
+          if [ -z "$DEVTO_API_KEY" ]; then
+            echo "DEVTO_API_KEY secret is not configured; skipping Dev.to sync."
+            exit 0
+          fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python scripts/cross-post/devto.py sync --dry-run
           else

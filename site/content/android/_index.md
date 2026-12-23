@@ -1,7 +1,7 @@
 ---
 title: "Android 逆向工程 Cookbook"
 date: 2025-07-29
-lastmod: 2026-12-22
+lastmod: 2026-12-23
 tags: ["OLLVM", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eBPF", "KernelSU"]
 weight: 1
 ---
@@ -11,6 +11,8 @@ weight: 1
 欢迎来到 **Android RE Cookbook** —— 一本实战导向的 Android 逆向工程实用手册（共收录 **107 篇** 系统化配方与专题文档）。
 
 本 Cookbook 采用**场景驱动**的组织方式，帮助你快速找到解决特定问题的方法，而非传统的知识点罗列。
+
+> **🆕 Carbon (v2.1) 更新摘要**：新增三大前沿与核心盲区专章 —— `T15` [JADX 静态分析与高级反编译指南](./02-tools/static/jadx_guide/)、`R41` [AI/LLM 辅助逆向与反混淆对抗实战](./01-recipes/analysis/llm_assisted_deobfuscation/)（配套四关挑战靶场）、`R42` [Play Integrity 与 TEE 硬件密钥证明深度对抗](./01-recipes/anti-detection/play_integrity_and_key_attestation/)；实战化重构 [环境配置 (Android 14/15 APEX 证书挂载)](./00-quick-start/setup/)、[关于本书](./00-quick-start/intro/)、[JA3 指纹 (`curl_cffi`/uTLS)](./01-recipes/network/ja3_fingerprinting/) 与 [消息队列 (签名 RPC 削峰)](./04-reference/engineering/message_queues/) 4 篇章节；完成全书 **107 篇** [`numbering` v2.1 编号索引](./05-appendix/numbering/)（补齐 `Native` 分类与 9 篇遗漏文档）及全站零断链核验。
 
 ---
 

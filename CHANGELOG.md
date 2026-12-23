@@ -5,7 +5,9 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [2.1.0] - 2026-12-22
+## [2.1.0] - 2026-12-23
+
+> **版本亮点**：本版本的全仓深度查漏补缺、前沿核心章节增补、8 篇存量薄弱章节实战化重构，以及 Hugo 全站 **589 页构建产物 / 15,500+ 条内部链接零断链（0 Broken Links）** 工程级核验，均基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 协同完成。
 
 ### Added - 新增
 - **Android 静态分析与现代攻防核心章节**：

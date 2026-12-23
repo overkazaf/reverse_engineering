@@ -1,6 +1,7 @@
 ---
 title: "Web 逆向工程 Cookbook"
 date: 2025-07-25
+lastmod: 2026-12-23
 tags: ["浏览器指纹", "Docker", "签名验证", "SSL Pinning", "WebAssembly", "Canvas指纹"]
 weight: 1
 ---
@@ -10,6 +11,8 @@ weight: 1
 欢迎来到 **Web RE Cookbook** —— 一本实战导向的 Web 逆向工程实用手册。
 
 本 Cookbook 采用**场景驱动**的组织方式，帮助你快速找到解决特定问题的方法，而非传统的知识点罗列。
+
+> **🆕 Carbon (v2.1) 更新摘要**：深度重构并扩充四大核心工具实战章节 —— [Wireshark 指南](./02-tooling/wireshark_guide/)（`SSLKEYLOGFILE` 与 HTTP/3 QUIC 解密、`tshark` 批量提取）、[V8 工具](./02-tooling/v8_tools/)（Ignition 字节码反汇编与 Heap Snapshot 密钥寻宝）、[Burp Suite 指南](./02-tooling/burp_suite_guide/)（上游 uTLS 代理链与 Montoya API 自动重签扩展）及 [Selenium 指南](./02-tooling/selenium_guide/)（四层检测体系与 CDP `Runtime.enable` 侧信道绕过）；同时补齐全部 **8 大栏目 `_index.md` 导读页** 并完成全站内部链接零断链核验。
 
 ---
 

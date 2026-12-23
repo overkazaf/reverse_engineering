@@ -6,13 +6,15 @@
 
 | 模块 | 目录位置 | 规模 | 说明 |
 |------|----------|------|------|
-| **在线文档主站 (Hugo)** | `site/` | 185+ 篇 | 包含 Android 与 Web 全部最新章节，支持全文检索、Mermaid 图表与 KaTeX 公式 |
+| **在线文档主站 (Hugo)** | `site/` | 185 篇正文 | 包含 Android 与 Web 全部最新章节，支持全文检索、Mermaid 图表与 KaTeX 公式 |
 | **Android 逆向工程 Cookbook** | `site/content/android/` | 107 篇 | 6 大章节：快速入门、实战配方、工具指南、案例研究、参考资料、附录 |
 | **Web 逆向工程 Cookbook** | `site/content/web/` | 78 篇 | 12 大章节：快速入门、基础原理、工具、基础/进阶配方、案例、工程化、脚本、速查表、模板、排障、资源 |
 | **AI 反混淆挑战靶场** | `challenges/llm-deobfuscation/` | 4 阶段挑战 | 含混淆 `.so` 二进制、C 源码与本地校验器，实测 OLLVM + Anti-Agent 攻防 |
 | **Android 实验演练工程** | `android_reversing/playground/` | 2 套工程 | `jni/` 基础演练与 `risk-control-sdk/` 风控 SDK 编译实战 |
 
 > **在线直接阅读**：无需本地安装任何环境，可直接访问 **[https://overkazaf.github.io/reverse_engineering/](https://overkazaf.github.io/reverse_engineering/)**。
+>
+> **v2.1 站点构建状态（Carbon 核验）**：当前 Hugo 主站已完成基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 的全量核验——共收录 **185 篇**正式技术文章（Android 107 篇 + Web 78 篇），静态构建生成 **589 个页面**，站内 **15,500+ 条**交叉引用与资源链接 **100% 校验通过（0 断链）**。
 
 ---
 

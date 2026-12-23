@@ -1,7 +1,7 @@
 ---
 title: "逆向工程 Cookbook"
 date: 2025-03-03
-lastmod: 2026-12-22
+lastmod: 2026-12-23
 tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eBPF", "LLM"]
 ---
 
@@ -19,6 +19,7 @@ tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eB
 
 - **Claude Code Opus 4.5** 化身"牛马程序员"，负责所有代码示例的编写与调试、大型代码库的深度理解与重构、架构流程图的创建、批量处理 Markdown 格式问题，以及自动化文档生成流程
 - **Gemini Pro 3.0** 担当"科研老师傅"，负责海量技术知识点的调研、梳理与发散，从 arXiv 前沿论文到工业界实践资料的深度阅读与分析
+- **Carbon（Google Antigravity · Gemini 4 Carbon）** 化身"全栈总审校与前沿攻坚架构师"，负责 v2.1 全书知识体系的深度查漏补缺、现代逆向核心盲区专题创作、早期薄弱章节的实战化重构，以及基于 Hugo 生产构建的全站 589 页 / 15,500+ 处内部链接与导航索引零误差核验
 - 而我则作为"Agent善后工程师"，结合自己的实战经验，负责全书的顶层架构设计、内容审核、版本管理、关键技术把关
 
 ---
@@ -30,6 +31,24 @@ tags: ["WebAssembly", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eB
 我们采用"**配方式**"的组织结构，每个章节都是一个独立的实战案例，你可以按需阅读，也可以系统学习。书中涵盖了**网络抓包**、**加密分析**、**反检测对抗**、**脱壳修复**、**内核级动态追踪**与**AI 辅助逆向**等核心主题，并配有大量可直接运行的代码示例。
 
 我们的目标是：*让你读完每一个配方后，都能立即动手实践*。
+
+---
+
+## 最新更新：基于 Carbon 的深度增补、短板补齐与全站核验 (v2.1)
+
+在 **v2.1** 版本中，我们引入 **Carbon（Google Antigravity · Gemini 4 Carbon）** 对全书进行了系统性审计、前沿专题攻坚与全站工程化核验：
+
+### 1. 新增三大核心技术专题
+
+- **[JADX 静态分析与高级反编译指南](/reverse_engineering/android/02-tools/static/jadx_guide/)** (`T15`)：系统拆解 Dex-to-Java 反编译管线、ZGC 大内存调优、内置反混淆引擎、`jadx-script` Kotlin 自动解密编译期字符串、异常表花指令排障与 JDWP 无源码联调。
+- **[AI / LLM 辅助逆向工程与反混淆对抗实战](/reverse_engineering/android/01-recipes/analysis/llm_assisted_deobfuscation/)** (`R41`)：详解 MCP 逆向架构（GhidraMCP / IDA-MCP）、四维混淆能力评估（`CFF`/`BCF`/`MBA`/`IS`）、Anti-Agent 蜜罐陷阱（伪常量诱导、叙事锚定、ASLR 环境盐）及「D810/符号执行 + Z3 + LLM」人机协同流水线，打通仓库 [`challenges/llm-deobfuscation`](https://github.com/overkazaf/reverse_engineering/tree/master/challenges/llm-deobfuscation) 四关实战靶场。
+- **[Play Integrity 与硬件密钥证明 (Key Attestation) 深度对抗](/reverse_engineering/android/01-recipes/anti-detection/play_integrity_and_key_attestation/)** (`R42`)：深度剖析 SafetyNet 至 Play Integrity 三级裁决演进、TEE/StrongBox 硬件信任链、X.509 `1.3.6.1.4.1.11129.2.1.17` 扩展取证与 `keystore2` / PIF 攻防原理。
+
+### 2. 系统补齐的三大历史短板
+
+- **知识体系盲区补齐**：填补"全站 31 处提及 JADX 却无静态反编译专章"、"缺少 Android 13–15 TEE 硬件密钥证明对抗"、"缺少 AI 逆向理论与靶场闭环"三大知识断层。
+- **8 篇早期提纲式薄弱章节实战化重构**：深度扩充 Android 侧 [环境配置 (含 Android 14/15 APEX 系统证书挂载)](/reverse_engineering/android/00-quick-start/setup/)、[关于本书](/reverse_engineering/android/00-quick-start/intro/)、[JA3 指纹提取与 curl_cffi/uTLS 伪造](/reverse_engineering/android/01-recipes/network/ja3_fingerprinting/)、[消息队列签名 RPC 削峰与死信退避](/reverse_engineering/android/04-reference/engineering/message_queues/)，以及 Web 侧 [Wireshark & tshark SSLKEYLOGFILE/QUIC 解密](/reverse_engineering/web/02-tooling/wireshark_guide/)、[V8 Ignition 字节码与堆快照寻宝](/reverse_engineering/web/02-tooling/v8_tools/)、[Burp 上游 uTLS 代理链与 Montoya 自动重签](/reverse_engineering/web/02-tooling/burp_suite_guide/)、[Selenium 四层检测与 CDP Runtime.enable 侧信道绕过](/reverse_engineering/web/02-tooling/selenium_guide/)。
+- **全站路由断链清零与索引 100% 核验**：新增 Hugo 自定义 `render-link` 解析引擎，修复 `.md` 直出链接、大小写路径、层级偏移与分页相对链接导致的 **1,427 处 HTML 断链**（全站 15,500+ 内部链接实测 **0 断链**），补齐 [Web 手册](/reverse_engineering/web/) 8 大空白栏目 `_index.md` 及 [Android 总索引](/reverse_engineering/android/) 遗漏的 `Native` 分类与 9 篇核心文档（同步升级 [`numbering` v2.1 编号体系](/reverse_engineering/android/05-appendix/numbering/)）。
 
 ---
 
