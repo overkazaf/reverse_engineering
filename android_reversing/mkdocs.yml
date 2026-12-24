@@ -21,6 +21,7 @@ nav:
     - "R09: 脱壳技术概述": 01-Recipes/Unpacking/un-packing.md
     - "R10: Frida 脱壳与 SO 修复实战": 01-Recipes/Unpacking/frida_unpacking_and_so_fixing.md
     - "R11: 密码学算法识别与分析": 01-Recipes/Network/crypto_analysis.md
+    - "R44: 白盒密码学 (White-Box AES/SM4) 逆向与 DFA 故障攻击": 01-Recipes/Network/whitebox_crypto_and_dfa.md
     - "R12: SO 字符串解密": 01-Recipes/Unpacking/so_string_deobfuscation.md
     - "R13: Native 层字符串混淆还原": 01-Recipes/Analysis/native_string_obfuscation.md
   - 反检测与硬件完整性对抗:
@@ -40,7 +41,8 @@ nav:
     - "R38: JavaScript Obfuscator 混淆还原": 01-Recipes/Analysis/js_obfuscator.md
     - "R39: JavaScript VMP 逆向分析": 01-Recipes/Analysis/js_vmp.md
     - "R41: AI / LLM 辅助逆向与反混淆对抗实战": 01-Recipes/Analysis/llm_assisted_deobfuscation.md
-  - 网络指纹与风控突破:
+  - 网络协议、指纹与风控突破:
+    - "R43: Protobuf、gRPC 与私有二进制协议逆向实战": 01-Recipes/Network/protobuf_and_grpc_reversing.md
     - "R23: TLS 指纹识别总览": 01-Recipes/Network/tls_fingerprinting_guide.md
     - "R24: JA3 TLS 指纹识别与伪造实战": 01-Recipes/Network/ja3_fingerprinting.md
     - "R25: JA4+ TLS/QUIC 指纹技术详解": 01-Recipes/Network/ja4_fingerprinting.md
@@ -83,6 +85,7 @@ nav:
   - "C05: 视频 App 与 DRM 保护案例": 03-Case-Studies/case_video_apps_and_drm.md
   - "C06: Unity 游戏 (Il2Cpp) 逆向案例": 03-Case-Studies/case_unity_games.md
   - "C07: Flutter 应用逆向案例": 03-Case-Studies/case_flutter_apps.md
+  - "C09: React Native (Hermes) 与 KMP 跨平台逆向案例": 03-Case-Studies/case_react_native_and_kmp.md
   - "C08: 安卓银行木马分析案例": 03-Case-Studies/case_malware_analysis.md
 - 参考资料:
   - 基础知识:
@@ -118,7 +121,7 @@ nav:
     - "E04: 风控 SDK 构建指南": 04-Reference/Engineering/risk_control_sdk_build_guide.md
     - "E10: 群控技术 vs API 逆向路线选型": 04-Reference/Engineering/automation_vs_api_reverse.md
     - 数据分析:
-      - "E05: 数据仓库与计算引擎总览": 04-Reference/Engineering/Data-Analysis/data_warehousing_and_processing.md
+      - "E05: 现代湖仓一体与实时 OLAP 计算引擎总览": 04-Reference/Engineering/Data-Analysis/data_warehousing_and_processing.md
       - "E11: 消息队列集群底层架构深度剖析": 04-Reference/Engineering/Data-Analysis/message_queues.md
       - "E06: Apache Flink 实时流处理": 04-Reference/Engineering/Data-Analysis/flink.md
       - "E07: Apache HBase 分布式宽表": 04-Reference/Engineering/Data-Analysis/hbase.md
@@ -127,6 +130,7 @@ nav:
 - 附录:
   - "X01: 逆向工程 GitHub 开源项目": 05-Appendix/github_projects.md
   - "X02: 学习资源汇总": 05-Appendix/learning_resources.md
+  - "X06: 顶会论文、技术频道与研究站点精读全景": 05-Appendix/academic_papers_and_channels.md
   - "X03: CTF 与练习平台": 05-Appendix/ctf_platforms.md
   - "X04: 术语表 (Glossary)": 05-Appendix/glossary.md
-  - "X05: 配方编号系统 (v2.2)": 05-Appendix/numbering.md
+  - "X05: 配方编号系统 (v2.3)": 05-Appendix/numbering.md

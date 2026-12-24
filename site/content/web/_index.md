@@ -8,13 +8,14 @@ weight: 1
 
 # Web 逆向工程 Cookbook
 
-欢迎来到 **Web RE Cookbook** —— 一本实战导向的 Web 逆向工程实用手册（共收录 **78 篇** 正文专题 · **最后更新：2026-12-24 UTC+8**）。
+欢迎来到 **Web RE Cookbook** —— 一本实战导向的 Web 逆向工程实用手册（共收录 **82 篇** 正文专题 · **最后更新：2026-12-24 UTC+8**）。
 
 本 Cookbook 采用**场景驱动 + 动手演练场**的组织方式，帮助你快速找到解决特定问题的方法并立即在本地浏览器或终端复现验证。
 
-> **🆕 Carbon (v2.1–v2.2) 最新更新（2026-12-24 UTC+8）**：
-> - **新增 8 大零门槛「实战演练场 (Hands-on Labs)」**：为 [DevTools 指南](./02-tooling/browser_devtools/)（内置单文件反 `debugger` + 闭包密钥靶场）、[Charles 指南](./02-tooling/charles_guide/)（可导入 Rewrite XML + `protoc` 解码流水线）、[Fiddler 指南](./02-tooling/fiddler_guide/)（`CustomRules.js` 全自动去反调试与解密落盘）、[Puppeteer & Playwright](./02-tooling/puppeteer_playwright/)（Playwright + FastAPI 高并发 JSVMP 签名 RPC 微服务）、[JS Hook 技术](./03-basic-recipes/hooking_techniques/)（防 `toString` 隐身 Hook + `watchEnv` 自动补环境代理 + 单文件靶场）、[WebAssembly 基础](./01-foundations/webassembly_basics/)（内嵌 173 字节已编译 Wasm 签名模块零编译器实操）、[Cookie 与 Storage](./01-foundations/cookie_and_storage/)（`IndexedDB` 指纹库追踪雷达）与 [CORS 同源策略](./01-foundations/cors_and_same_origin_policy/)（30 行 Node/Python 本地透明反代）注入完整可运行实验。
-> - **核心工具重构、索引补全与 PDF 重制**：深度扩充 [Wireshark](./02-tooling/wireshark_guide/)、[V8 字节码](./02-tooling/v8_tools/)、[Burp Suite Montoya](./02-tooling/burp_suite_guide/)、[Selenium 反检测](./02-tooling/selenium_guide/)；补齐 **8 大栏目 `_index.md`** 并重新生成 **80 章节新版离线 PDF (v2.2, 4.18 MB)**。
+> **🆕 Carbon (v2.1–v2.3) 最新更新（2026-12-24 UTC+8）**：
+> - **v2.3 新增四大核心专题**：[Webpack / Vite 现代前端打包器逆向、AST 自动扣模块与浏览器 RPC 注入实战](./04-advanced-recipes/webpack_and_bundler_reversing/)、[Web 二进制协议 (Protobuf / gRPC-Web / MsgPack) 与流式接口 (SSE / Fetch Stream) 逆向](./04-advanced-recipes/protobuf_and_grpc_web_reversing/)、[WebGL / WebGPU、AudioContext 与 Client Hints 高熵硬件指纹及一致性对抗](./04-advanced-recipes/webgl_audio_and_hardware_fingerprinting/)，以及 **[顶会论文、学习频道与实战靶场精读全景](./11-resources/academic_papers_and_channels/)**（收录 20+ 篇 Google CASCADE / JsDeObsBench / S&P / USENIX 论文、硬核频道与 CreepJS / Scrape.Center / 猿人学等实战靶场）。
+> - **三大底层基础重磅升级**：深度扩充 [浏览器架构 (OOPIF / Network Service 隔离 / CDP 侧信道)](./01-foundations/browser_architecture/)、[JavaScript 执行机制 (V8 四级 JIT / Ignition 字节码 / 全构造函数反调试)](./01-foundations/javascript_execution_mechanism/) 与 [DOM 与 BOM (WebIDL 原型链契约与补环境 7 项测谎对抗)](./01-foundations/dom_and_bom/)。
+> - **全套零门槛「实战演练场」与 PDF 重制**：累计 **14+ 篇 Web 核心章节**内置可运行实验，补齐 **8 大栏目 `_index.md`** 并全量重新生成 **84 章节新版离线 PDF (v2.3)**。
 
 ---
 
@@ -122,6 +123,12 @@ weight: 1
 
 13. **[PWA 与 Service Worker](./04-advanced-recipes/pwa_service_worker/)** - 渐进式 Web 应用的逆向分析
 
+14. **[Webpack 与现代打包器逆向](./04-advanced-recipes/webpack_and_bundler_reversing/)** - Webpack 4/5 与 Vite 模块劫持、AST 自动扣取与浏览器 JSRPC 注入
+
+15. **[Web 二进制协议与流式接口逆向](./04-advanced-recipes/protobuf_and_grpc_web_reversing/)** - Protobuf.js / gRPC-Web / MsgPack 与 SSE / Fetch `ReadableStream` 还原
+
+16. **[WebGL / WebGPU、AudioContext 与硬件指纹对抗](./04-advanced-recipes/webgl_audio_and_hardware_fingerprinting/)** - 高熵硬件渲染指纹与伪造一致性测谎（Lie Detector）对抗
+
 ---
 
 ### 案例研究
@@ -144,13 +151,13 @@ weight: 1
 
 1. **[HTTP/HTTPS 协议](./01-foundations/http_https_protocol/)** - 协议原理、请求/响应结构、Headers
 
-2. **[浏览器架构](./01-foundations/browser_architecture/)** - 多进程架构、渲染引擎、JavaScript 引擎
+2. **[浏览器架构](./01-foundations/browser_architecture/)** - 多进程架构、OOPIF、Network Service 隔离与 CDP 侧信道
 
 3. **[JavaScript 基础](./01-foundations/javascript_basics/)** - 核心语法、作用域、闭包、原型链
 
-4. **[JavaScript 执行机制](./01-foundations/javascript_execution_mechanism/)** - 事件循环、调用栈、异步编程
+4. **[JavaScript 执行机制](./01-foundations/javascript_execution_mechanism/)** - 事件循环、V8 四级 JIT 管线、Ignition 字节码与动态汇点拦截
 
-5. **[DOM 与 BOM](./01-foundations/dom_and_bom/)** - 文档对象模型和浏览器对象模型
+5. **[DOM 与 BOM](./01-foundations/dom_and_bom/)** - WebIDL 原型链契约、`Illegal invocation` 品牌校验与补环境对抗
 
 6. **[WebAssembly 基础](./01-foundations/webassembly_basics/)** - 设计理念、二进制格式、与 JS 交互
 
@@ -251,6 +258,7 @@ weight: 1
 
 ### 附录
 
-- **[GitHub 开源项目](./11-resources/github_projects/)** - 推荐的开源项目和工具
-- **[学习资源](./11-resources/learning_resources/)** - 优质学习资源、博客、视频
+- **[顶会论文、学习频道与实战靶场](./11-resources/academic_papers_and_channels/)** - **NEW!** 顶会论文（CASCADE/JsDeObsBench/S&P/USENIX）、精选视频频道与 CreepJS/Scrape.Center/猿人学靶场全景
+- **[GitHub 开源项目](./11-resources/github_projects/)** - 推荐的开源项目和工具（含 2024–2026 前沿生态）
+- **[学习资源](./11-resources/learning_resources/)** - 优质学习资源、博客、视频与书籍
 - **[常见问题 FAQ](./11-resources/faq/)** - 常见问题和解决方案

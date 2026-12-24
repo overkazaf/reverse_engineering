@@ -1,6 +1,7 @@
 ---
 title: "移动端安全与风控技术"
 date: 2024-10-05
+lastmod: 2026-12-24
 type: posts
 tags: ["加密分析", "Hook", "DEX", "反检测", "IDA Pro", "反混淆"]
 weight: 10
@@ -1884,79 +1885,76 @@ Java.perform(function() {
 
 ### 学术论文
 
-以下是与移动端安全和风控技术相关的学术论文，可以帮助深入理解该领域的技术原理：
+以下是经过权威核验的移动端安全、设备指纹、协议伪装与反混淆领域顶会论文（更完整的 30+ 篇论文深度拆解、开源复现仓库与技术频道推荐，请查阅附录 **[X06: 顶会论文、技术频道与研究站点精读全景](../../05-Appendix/academic_papers_and_channels.md)**）：
 
-**设备指纹与用户识别**
+**设备指纹与硬件特征识别**
 
-| 论文标题 | 主题 | arXiv 链接 |
+| 论文标题与作者 | 主题与出处 | 权威链接 |
 |----------|------|------------|
-| *Device Fingerprinting: A Comprehensive Survey* | 设备指纹技术综述 | [arXiv:2311.01344](https://arxiv.org/abs/2311.01344) |
-| *Fingerprinting Mobile Devices Using Personalized Configurations* | 移动设备指纹识别 | [arXiv:1708.09109](https://arxiv.org/abs/1708.09109) |
-| *Cross-Browser Fingerprinting via OS and Hardware Level Features* | 跨浏览器指纹 | [arXiv:1503.01408](https://arxiv.org/abs/1503.01408) |
+| *Browser Fingerprinting: A Survey* (Laperdrix et al.) | 跨端与 WebView 指纹技术全景综述（ACM TWEB 2020） | [arXiv:1905.01051](https://arxiv.org/abs/1905.01051) |
+| *SensorID: Sensor Calibration Fingerprinting for Smartphones* (Zhang et al.) | 智能手机传感器出厂校准矩阵物理指纹（IEEE S&P 2019） | [DOI: 10.1109/SP.2019.00072](https://doi.org/10.1109/SP.2019.00072) |
+| *Picasso: Lightweight Device Class Fingerprinting for Web Clients* (Bursztein et al.) | 基于 GPU 渲染质询-响应识别真机与模拟器（ACM SPSM@CCS 2016） | [DOI: 10.1145/2994459.2994467](https://doi.org/10.1145/2994459.2994467) |
+| *Beauty and the Beast (AmIUnique)* (Laperdrix et al.) & *FP-STALKER* (Vastel et al.) | 移动渲染指纹熵值测量与跨周期演化关联（IEEE S&P 2016 / 2018） | [DOI: 10.1109/SP.2016.57](https://doi.org/10.1109/SP.2016.57) · [DOI: 10.1109/SP.2018.00008](https://doi.org/10.1109/SP.2018.00008) |
 
-**机器人检测与反爬虫**
+**机器人检测、TLS 协议伪装与反爬虫**
 
-| 论文标题 | 主题 | arXiv 链接 |
+| 论文标题与作者 | 主题与出处 | 权威链接 |
 |----------|------|------------|
-| *Bot Detection in Social Networks: A Survey* | 社交网络机器人检测综述 | [arXiv:2005.12963](https://arxiv.org/abs/2005.12963) |
-| *A Survey on Deep Learning Based Bot Detection Techniques* | 深度学习机器人检测 | [arXiv:2301.10912](https://arxiv.org/abs/2301.10912) |
-| *Detecting and Characterizing Web Bot Traffic in a Large E-commerce Platform* | 电商平台机器人流量检测 | [arXiv:2003.02595](https://arxiv.org/abs/2003.02595) |
+| *FP-Inconsistent: Measurement and Analysis of Fingerprint Inconsistencies in Evasive Bot Traffic* (Venugopalan et al.) | 商业反检测改机流量的跨时空指纹不自洽检测（2024/2025） | [arXiv:2406.07647](https://arxiv.org/abs/2406.07647) |
+| *The Parrot Is Dead: Observing Unobservable Network Communications* (Houmansadr et al.) | 协议栈深度指纹对抗与表面 `ClientHello` 模仿的理论极限（IEEE S&P 2013） | [Open Access PDF](https://people.cs.umass.edu/~amir/papers/parrot.pdf) |
+| *Active TLS Stack Fingerprinting: Characterizing TLS Server Deployments at Scale* (Sosnowski et al.) | 主动探测握手信息增益最大化提取协议栈特征（2022/2023） | [arXiv:2206.13230](https://arxiv.org/abs/2206.13230) |
 
-**移动应用安全**
+**移动应用加固、TEE 硬件信任根与恶意软件分析**
 
-| 论文标题 | 主题 | arXiv 链接 |
+| 论文标题与作者 | 主题与出处 | 权威链接 |
 |----------|------|------------|
-| *A Survey on Security and Privacy of Android Applications* | Android 应用安全综述 | [arXiv:2101.06298](https://arxiv.org/abs/2101.06298) |
-| *Android Malware Detection: A Survey* | Android 恶意软件检测综述 | [arXiv:1904.05999](https://arxiv.org/abs/1904.05999) |
-| *Deep Learning for Android Malware Detection* | 深度学习恶意软件检测 | [arXiv:1802.03316](https://arxiv.org/abs/1802.03316) |
-| *RASP: Runtime Application Self-Protection* | RASP 运行时保护 | [arXiv:1907.04093](https://arxiv.org/abs/1907.04093) |
+| *Understanding Android Obfuscation Techniques: A Large-Scale Investigation in the Wild* (Dong et al.) | 大规模在野 Android 混淆与加固应用实证研究（SecureComm 2018） | [arXiv:1801.01633](https://arxiv.org/abs/1801.01633) |
+| *Happer: Unpacking Android Apps via a Hardware-Assisted Approach* (Xue et al.) | 基于 ARM ETM 硬件追踪绕过严苛反调试脱壳（IEEE S&P 2021） | [DOI: 10.1109/SP40001.2021.00105](https://doi.org/10.1109/SP40001.2021.00105) |
+| *SoK: Understanding the Prevailing Security Vulnerabilities in TrustZone-assisted TEE Systems* (Cerdeira et al.) | 移动端 ARM TrustZone TEE 架构缺陷与漏洞综述（IEEE S&P 2020） | [Open Access PDF](https://oaklandsok.github.io/papers/cerdeira2020.pdf) |
+| *Trust Dies in Darkness: Shedding Light on Samsung's TrustZone Keymaster Design* (Shakevsky et al.) | 硬件级 Keystore / Keymaster 密钥封装逆向与密钥提取（USENIX Security 2022） | [Open Access PDF](https://www.usenix.org/system/files/sec22-shakevsky.pdf) |
+| *DREBIN: Effective and Explainable Detection of Android Malware in Your Pocket* (Arp et al.) | 可解释的 Android 恶意软件静态多维特征建模（NDSS 2014） | [DOI: 10.14722/NDSS.2014.23247](https://doi.org/10.14722/NDSS.2014.23247) |
 
-**行为分析与异常检测**
+**行为生物特征、图风控与异常检测**
 
-| 论文标题 | 主题 | arXiv 链接 |
+| 论文标题与作者 | 主题与出处 | 权威链接 |
 |----------|------|------------|
-| *Deep Learning for Anomaly Detection: A Survey* | 异常检测深度学习综述 | [arXiv:1901.03407](https://arxiv.org/abs/1901.03407) |
-| *User Behavior Analysis for Security Applications* | 用户行为安全分析 | [arXiv:2006.04559](https://arxiv.org/abs/2006.04559) |
-| *Continuous Authentication via Behavioral Biometrics* | 行为生物特征认证 | [arXiv:2003.06494](https://arxiv.org/abs/2003.06494) |
+| *Touchalytics: On the Applicability of Touchscreen Input as a Behavioral Biometric for Continuous Authentication* (Frank et al.) | 触屏滑动轨迹 30 维运动学行为生物特征认证（IEEE TIFS 2013） | [arXiv:1207.6231](https://arxiv.org/abs/1207.6231) · [DOI](https://doi.org/10.1109/TIFS.2012.2225048) |
+| *Enhancing Graph Neural Network-based Fraud Detectors against Camouflaged Fraudsters (CARE-GNN)* (Dou et al.) | 对抗特征伪装与关系伪装的图神经网络反欺诈模型（ACM CIKM 2020） | [arXiv:2008.08692](https://arxiv.org/abs/2008.08692) |
+| *Deep Learning for Anomaly Detection: A Survey* (Chalapathy & Chawla) | 深度学习异常检测体系综述（2019） | [arXiv:1901.03407](https://arxiv.org/abs/1901.03407) |
 
-**风控与欺诈检测**
+**二进制逆向、反混淆与白盒密码分析**
 
-| 论文标题 | 主题 | arXiv 链接 |
+| 论文标题与作者 | 主题与出处 | 权威链接 |
 |----------|------|------------|
-| *A Survey of Credit Card Fraud Detection Techniques* | 信用卡欺诈检测综述 | [arXiv:2007.07373](https://arxiv.org/abs/2007.07373) |
-| *Financial Fraud Detection: A Machine Learning Perspective* | 金融欺诈 ML 检测 | [arXiv:2009.07136](https://arxiv.org/abs/2009.07136) |
-| *Graph Neural Networks for Fraud Detection* | 图神经网络欺诈检测 | [arXiv:2007.02402](https://arxiv.org/abs/2007.02402) |
-
-**逆向工程与代码保护**
-
-| 论文标题 | 主题 | arXiv 链接 |
-|----------|------|------------|
-| *A Survey on Software Obfuscation and Deobfuscation* | 代码混淆与反混淆综述 | [arXiv:1710.01236](https://arxiv.org/abs/1710.01236) |
-| *Machine Learning for Reverse Engineering* | 机器学习逆向工程 | [arXiv:2009.12120](https://arxiv.org/abs/2009.12120) |
-| *Binary Code Analysis: A Survey* | 二进制代码分析综述 | [arXiv:2205.03454](https://arxiv.org/abs/2205.03454) |
+| *SoK: (State of) The Art of War: Offensive Techniques in Binary Analysis* (Shoshitaishvili et al.) | 二进制自动化程序分析与符号执行基石（`angr`，IEEE S&P 2016） | [DOI: 10.1109/SP.2016.17](https://doi.org/10.1109/SP.2016.17) |
+| *MBA-Blast: Unveiling and Simplifying Mixed Boolean-Arithmetic Obfuscation* (Liu et al.) | 混合布尔算术（MBA）混淆毫秒级代数化简（USENIX Security 2021） | [Open Access PDF](https://www.usenix.org/system/files/sec21-liu-binbin.pdf) |
+| *Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough* (Bos et al.) | 软件内存轨迹差分计算分析（DCA）攻破白盒 AES（CHES 2016 最佳论文） | [IACR ePrint 2015/260](https://eprint.iacr.org/2015/260) |
+| *LLM4Decompile* (Tan et al.) & *ReSym* (Xie et al.) | 大语言模型二进制反编译与剥离符号结构体恢复（EMNLP 2024 / ACM CCS 2024） | [arXiv:2403.05286](https://arxiv.org/abs/2403.05286) · [ReSym PDF](https://www.cs.purdue.edu/homes/lintan/publications/resym-ccs24.pdf) |
 
 ### 推荐阅读顺序
 
-对于不同背景的读者，建议按以下顺序阅读：
+对于不同背景的读者，建议按以下梯度阅读上述核验论文：
 
 **安全研究员**：
-1. *A Survey on Security and Privacy of Android Applications* - 了解整体安全态势
-2. *Device Fingerprinting: A Comprehensive Survey* - 理解设备识别技术
-3. *RASP: Runtime Application Self-Protection* - 学习防护技术
+1. *Understanding Android Obfuscation Techniques* (`arXiv:1801.01633`) — 建立真实移动应用加固与混淆全局视图
+2. *SoK: TrustZone-assisted TEE Systems* (IEEE S&P '20) & *Samsung Keymaster* (USENIX Security '22) — 深入移动端硬件信任根边界
+3. *Differential Computation Analysis* (CHES '16) — 掌握客户端白盒密码防护的极限与破密原理
 
 **风控工程师**：
-1. *Bot Detection in Social Networks: A Survey* - 机器人检测基础
-2. *Deep Learning for Anomaly Detection: A Survey* - 异常检测方法
-3. *Financial Fraud Detection: A Machine Learning Perspective* - 风控模型设计
+1. *Browser Fingerprinting: A Survey* (`arXiv:1905.01051`) & *SensorID* (IEEE S&P '19) — 梳理软件层与硬件校准层高熵指纹
+2. *FP-Inconsistent* (`arXiv:2406.07647`) & *Touchalytics* (`arXiv:1207.6231`) — 构建指纹自洽性校验与触控行为生物特征模型
+3. *CARE-GNN* (`arXiv:2008.08692`) & *Deep Learning for Anomaly Detection* (`arXiv:1901.03407`) — 设计抗团伙伪装的后端图风控引擎
 
 **逆向工程师**：
-1. *A Survey on Software Obfuscation and Deobfuscation* - 混淆技术原理
-2. *Binary Code Analysis: A Survey* - 二进制分析技术
-3. *Android Malware Detection: A Survey* - 恶意软件分析
+1. *The Parrot Is Dead* (IEEE S&P '13) — 理解高阶协议栈指纹对抗为何必须完整复用原生网络库
+2. *SoK: Offensive Techniques in Binary Analysis* (IEEE S&P '16) & *MBA-Blast* (USENIX Security '21) — 掌握符号执行与 OLLVM/MBA 反混淆
+3. *Happer* (IEEE S&P '21) & *ReSym* (ACM CCS '24) — 学习无痕硬件辅助脱壳与 AI 辅助无符号 SO 结构体恢复
 
 ---
 
 **相关章节**：
 - [R17: 设备指纹与绕过](device_fingerprinting_and_bypass.md)
+- [R42: Play Integrity 与硬件密钥证明](play_integrity_and_key_attestation.md)
 - [C01: 反分析技术案例](../../03-Case-Studies/case_anti_analysis_techniques.md)
 - [R26: 验证码绕过技术](captcha_bypassing_techniques.md)
+- [X06: 顶会论文、技术频道与研究站点精读全景](../../05-Appendix/academic_papers_and_channels.md)

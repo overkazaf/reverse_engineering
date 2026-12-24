@@ -5,6 +5,37 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.0] - 2026-12-24
+
+> **更新时间**：`2026-12-24 (UTC+8)` · 基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成第三轮多并发深度查漏补缺、8 大新专章创作、底层基础扩充、顶会论文/频道/靶场全景建设及历史文献讹误彻底清零。
+
+### Added - 新增
+- **新增 8 大前沿核心技术与学术导航专章（全仓正式文章扩充至 193 篇 / PDF 合集 196 章节）**：
+  - **Android 新增 4 篇**：
+    - `R43` `01-Recipes/Network/protobuf_and_grpc_reversing.md`（Protobuf Wire 编码拆解、gRPC 帧解包、Frida `DescriptorPool` 内存提取 `.proto` 与零依赖自动 Schema 推导实验）。
+    - `R44` `01-Recipes/Network/whitebox_crypto_and_dfa.md`（Chow 白盒 AES/SM4 查表原理、Unidbg/QBDI 侧信道 DCA，以及纯 Python 查表式 WB-AES 第 9 轮 DFA 差分故障密钥还原演练场）。
+    - `C09` `03-Case-Studies/case_react_native_and_kmp.md`（React Native Hermes HBC 字节码结构与反编译、SHA-1 补丁校验、JSI/TurboModules Hook 与 Kotlin 协程/KMP 跨端还原）。
+    - `X06` `05-Appendix/academic_papers_and_channels.md`（27+ 篇 100% 核验通过的 IEEE S&P / USENIX Security / ACM CCS / CHES 顶会论文精读、YouTube/B站硬核频道与 `ost2.fyi` / `pwn.college` 等研究站点导航）。
+  - **Web 新增 4 篇**：
+    - `R21` `04-Advanced-Recipes/webpack_and_bundler_reversing.md`（Webpack 4/5 与 Vite 模块加载劫持、`webpackChunk.push` 寄生夺取 `__webpack_require__`、动态最小依赖图打包与 WebSocket JSRPC 注入）。
+    - `R22` `04-Advanced-Recipes/protobuf_and_grpc_web_reversing.md`（前端 `protobufjs` 描述符提取、gRPC-Web Data/Trailer 帧编解码、MsgPack 与 SSE / Fetch `ReadableStream` 流式拦截）。
+    - `R23` `04-Advanced-Recipes/webgl_audio_and_hardware_fingerprinting.md`（WebGL/WebGPU 渲染栈、OfflineAudioContext 浮点指纹、Client Hints 与 CreepJS/BotD 伪造一致性测谎对抗实验）。
+    - `X04` `11-Resources/academic_papers_and_channels.md`（Google CASCADE、JsDeObsBench、ByteDefender、AmIUnique、The Parrot Is Dead 等 20+ 篇权威论文精读，以及 Scrape.Center、猿人学、CreepJS、AST Explorer 等靶场与频道大全）。
+
+### Changed - 深度扩充与生态更新
+- **4 篇底层原理与大数据章节重磅扩充（均配套可运行演练脚本）**：
+  - `web/01-Foundations/javascript_execution_mechanism.md`（补充 V8 Ignition->Sparkplug->Maglev->TurboFan 四级管线、闭包堆槽、全构造函数链动态代码拦截与 Node 22 真实字节码透视实验）。
+  - `web/01-Foundations/dom_and_bom.md`（补充 WebIDL 原型链契约、`Illegal invocation` 品牌校验、`document.all` 特例、Closed Shadow DOM 破壁与 7 项补环境测谎对抗实验）。
+  - `web/01-Foundations/browser_architecture.md`（补充 OOPIF 跨进程隔离、Network Service/BoringSSL 隔离边界、CDP `Runtime.enable` 侧信道与 Isolated World 原理实验）。
+  - `android/04-Reference/Engineering/Data-Analysis/data_warehousing_and_processing.md`（补充 ODS-ADS 四层风控/采集数仓、Apache Iceberg/Paimon 湖仓一体与 ClickHouse/DuckDB 实时列式 OLAP 流水线沙箱）。
+- **开源项目生态扩充 (`github_projects.md`)**：双端新增 `unidbg`、`KernelSU`、`APatch`、`ZygiskNext`、`eCapture`、`stackplz`、`blutter`、`hermes-dec`、`GhidraMCP`、`ida-pro-mcp`、`SideChannelMarvels`、`curl_cffi`、`uTLS`、`nodriver`、`camoufox`、`fingerprint-suite`、`wakaru` 等 30+ 个 2024–2026 前沿开源项目。
+
+### Fixed - 勘误与文献清洗
+- **彻底清零历史讹误 arXiv 引用**：对 `android/05-Appendix/learning_resources.md` 与 `android/01-Recipes/Anti-Detection/mobile_app_sec_and_anti_bot.md` 中早期脚本误植的 60+ 条跨学科错误 arXiv 链接进行全量清除，100% 替换为经核验的真实安全顶会文献。
+- 修复 `android/05-Appendix/github_projects.md` 中 `ghidra` 与 `retdec` 合并错行的 Markdown 表格排版缺陷及失效教程链接。
+
+---
+
 ## [2.2.0] - 2026-12-24
 
 > **更新时间**：`2026-12-24 09:10 (UTC+8)` · 基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成第二轮实战化深耕与全量离线 PDF 重制。

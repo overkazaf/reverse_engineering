@@ -6,15 +6,15 @@
 
 | 模块 | 目录位置 | 规模 | 说明 |
 |------|----------|------|------|
-| **在线文档主站 (Hugo)** | `site/` | 185 篇正文 | 包含 Android 与 Web 全部最新章节，支持全文检索、Mermaid 图表与 KaTeX 公式 |
-| **Android 逆向工程 Cookbook** | `site/content/android/` | 107 篇 | 6 大章节：快速入门、实战配方、工具指南、案例研究、参考资料、附录 |
-| **Web 逆向工程 Cookbook** | `site/content/web/` | 78 篇 | 12 大章节：快速入门、基础原理、工具、基础/进阶配方、案例、工程化、脚本、速查表、模板、排障、资源 |
+| **在线文档主站 (Hugo)** | `site/` | 193 篇正文 | 包含 Android 与 Web 全部最新章节，支持全文检索、Mermaid 图表与 KaTeX 公式 |
+| **Android 逆向工程 Cookbook** | `site/content/android/` | 111 篇 | 6 大章节：快速入门、实战配方(44)、工具指南(15)、案例研究(9)、参考资料(34)、附录与顶会论文(6) |
+| **Web 逆向工程 Cookbook** | `site/content/web/` | 82 篇 | 12 大章节：快速入门、基础原理、工具、基础/进阶配方(23)、案例、工程化、脚本、速查表、模板、排障、顶会论文与靶场资源 |
 | **AI 反混淆挑战靶场** | `challenges/llm-deobfuscation/` | 4 阶段挑战 | 含混淆 `.so` 二进制、C 源码与本地校验器，实测 OLLVM + Anti-Agent 攻防 |
 | **Android 实验演练工程** | `android_reversing/playground/` | 2 套工程 | `jni/` 基础演练与 `risk-control-sdk/` 风控 SDK 编译实战 |
 
 > **在线直接阅读**：无需本地安装任何环境，可直接访问 **[https://overkazaf.github.io/reverse_engineering/](https://overkazaf.github.io/reverse_engineering/)**。
 >
-> **v2.2 站点与离线 PDF 状态（Carbon 核验 · 最后更新 `2026-12-24 UTC+8`）**：当前 Hugo 主站与双册离线 PDF 已基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成全量同步与核验——共收录 **185 篇**正式技术文章（Android 107 篇 + Web 78 篇，其中 14 篇核心章节内置零门槛可运行「实战演练场」），静态构建 **589 个页面**、**15,800+ 条**内部链接 **0 断链**；`output/` 与 `site/static/pdf/` 下的双册 PDF 均已直连最新 Hugo 内容源重制生成。
+> **v2.3 站点与离线 PDF 状态（Carbon 核验 · 最后更新 `2026-12-24 UTC+8`）**：当前 Hugo 主站与双册离线 PDF 已基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成第三轮多并发深度增补、文献核验与全量重制——共收录 **193 篇**正式技术文章（Android 111 篇 / PDF 112 章节 + Web 82 篇 / PDF 84 章节，其中 24+ 篇核心章节内置零门槛可运行「实战演练场」，并配备双端顶会论文、学习频道与练习靶场全景导读），全站 **16,500+ 条**内部链接 **0 断链**。
 
 ---
 
@@ -146,24 +146,24 @@ mkdocs serve -a 127.0.0.1:8000
 | 章节目录 | 核心内容 |
 |----------|----------|
 | `00-Quick-Start/` | 阅读导引、5 分钟环境配置（含 Android 14+ 系统证书挂载）、10 分钟第一次 Frida Hook |
-| `01-Recipes/` | **7 大实战配方库**：`Network`（抓包/密码学/TLS/JA3/JA4）、`Anti-Detection`（Frida & Xposed 反调试/加固识别/设备指纹/Play Integrity & Key Attestation/验证码）、`Unpacking`（脱壳/SO 修复/字符串与 SO 反混淆）、`Analysis`（工作流/动静态分析/eBPF 实战/OLLVM/VMP/OB & JSVMP/AI 辅助反混淆）、`Native`（JNI/SO 编译）、`Scripts`（Frida/eBPF/Objection/C 仿真脚本）、`Automation`（群控/动态代理池/Scrapy 分布式/容器化） |
+| `01-Recipes/` | **7 大实战配方库（44 篇）**：`Network`（抓包/Protobuf & gRPC/密码学/白盒密码 DFA & DCA/TLS/JA3/JA4）、`Anti-Detection`（Frida & Xposed 反调试/加固识别/设备指纹/Play Integrity & Key Attestation/验证码机制）、`Unpacking`（脱壳/SO 修复/字符串与 SO 反混淆）、`Analysis`（工作流/动静态分析/eBPF 实战/OLLVM/VMP/OB & JSVMP/AI 辅助反混淆）、`Native`（JNI/SO 编译）、`Scripts`（Frida/eBPF/Objection/C 仿真脚本）、`Automation`（群控/动态代理池/Scrapy 分布式/容器化） |
 | `02-Tools/` | **动态工具**（Frida、Unidbg、Xposed/LSPosed、KernelSU、eBPF 指南与内部原理）、**静态工具**（JADX、IDA Pro、Ghidra、Radare2）、**速查表**（ADB） |
-| `03-Case-Studies/` | 反分析综合对抗、音乐 App、社交风控、App 加密协议、视频 DRM、Unity Il2Cpp、Flutter、银行木马分析 |
-| `04-Reference/` | **Foundations**（APK/组件/Manifest/DEX/Smali/ELF/ART/Binder/SELinux/Boot & GKI/ARM64/Android 4.4–15 安全演进/二进制工具链/TOTP）、**Advanced**（沙箱/AOSP 定制与改机/Rootfs/Magisk & LSPosed 原理/花指令与 OLLVM/SO 反调试与仿真）、**Engineering**（群控 vs API 选型/风控 SDK/Redis/消息队列/Hive/HBase/Spark/Flink） |
-| `05-Appendix/` | GitHub 开源项目精选、学习资源、CTF 平台、术语表、配方编号系统（v2.1） |
+| `03-Case-Studies/` | 反分析综合对抗、音乐 App、社交风控、App 加密协议、视频 DRM、Unity Il2Cpp、Flutter、React Native (Hermes) & KMP、银行木马分析 |
+| `04-Reference/` | **Foundations**（APK/组件/Manifest/DEX/Smali/ELF/ART/Binder/SELinux/Boot & GKI/ARM64/Android 4.4–15 安全演进/二进制工具链/TOTP）、**Advanced**（沙箱/AOSP 定制与改机/Rootfs/Magisk & LSPosed 原理/花指令与 OLLVM/SO 反调试与仿真）、**Engineering**（群控 vs API 选型/风控 SDK/Redis/消息队列/现代湖仓 Iceberg & ClickHouse & DuckDB/Hive/HBase/Spark/Flink） |
+| `05-Appendix/` | 顶会论文与学习频道全景（v2.3 新增）、GitHub 开源项目精选、学习资源、CTF 平台、术语表、配方编号系统（v2.3） |
 
 ### Web 逆向工程 (`site/content/web/`)
 
 | 章节目录 | 核心内容 |
 |----------|----------|
 | `00-Quick-Start/` | 学习路线、第一个 JS Hook、解密 API 参数、简单验证码识别 |
-| `01-Foundations/` | HTTP/HTTPS、TLS 握手、浏览器多进程架构、JS 核心语法与事件循环、DOM/BOM、Cookie/Storage、CORS、Ajax、Wasm 基础 |
+| `01-Foundations/` | HTTP/HTTPS、TLS 握手、浏览器多进程架构（OOPIF/CDP）、JS 核心语法、V8 四级执行管线与字节码、WebIDL DOM/BOM 契约、Cookie/Storage、CORS、Ajax、Wasm 基础 |
 | `02-Tooling/` | Chrome DevTools、Burp Suite、Charles、Fiddler、Wireshark、Puppeteer & Playwright、Selenium、AST 工具、Node.js 调试、V8 引擎工具 (`d8`/Bytecode/Heap) |
-| `03-Basic-Recipes/` | 标准化逆向工作流、高级断点与反反调试、JS Hook & Proxy 劫持、API 签名逆向、加密算法识别、动态参数追踪、WebSocket 二进制协议逆向 |
-| `04-Advanced-Recipes/` | JS OB 反混淆、JSVMP 虚拟机保护还原、WebAssembly 逆向、反爬虫深度剖析、浏览器指纹/Canvas/WebRTC/TLS 指纹伪造、验证码突破、前端加固、CSP 绕过、HTTP/2 & HTTP/3、PWA & Service Worker |
+| `03-Basic-Recipes/` | 标准化逆向工作流、高级断点与反反调试、隐身 JS Hook & Proxy 劫持、API 签名逆向、加密算法识别、动态参数追踪、WebSocket 二进制协议逆向 |
+| `04-Advanced-Recipes/` | Webpack/Vite 模块劫持与 JSRPC、JS OB 反混淆、JSVMP 虚拟机保护还原、WebAssembly 逆向、Protobuf/gRPC-Web/流式接口逆向、反爬虫深度剖析、Canvas/WebGL/WebGPU/Audio/WebRTC/TLS 多维指纹与测谎对抗、前端加固、CSP 绕过、HTTP/2 & HTTP/3、PWA & Service Worker |
 | `05-Case-Studies/` | 电商平台、社交媒体、金融高风控站点、视频流媒体 DRM、新闻聚合、搜索引擎采集实战 |
 | `06-Engineering/` | 分布式爬虫架构、高可用代理池、多模数据存储、消息队列解耦、Docker 部署、Prometheus/Grafana 监控告警、通用反反爬框架 |
-| `07-Scripts/` ~ `11-Resources/` | 即用 Hook/AST/自动化/算法识别脚本库、5 大速查表、5 套工程模板、6 类故障排查指南、开源仓库与 FAQ |
+| `07-Scripts/` ~ `11-Resources/` | 即用 Hook/AST/自动化/算法识别脚本库、5 大速查表、5 套工程模板、6 类故障排查指南、顶会论文与实战靶场全景（v2.3 新增）、开源仓库与 FAQ |
 
 ---
 

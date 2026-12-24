@@ -8,14 +8,15 @@ weight: 1
 
 # Android 逆向工程 Cookbook
 
-欢迎来到 **Android RE Cookbook** —— 一本实战导向的 Android 逆向工程实用手册（共收录 **107 篇** 系统化配方与专题文档 · **最后更新：2026-12-24 UTC+8**）。
+欢迎来到 **Android RE Cookbook** —— 一本实战导向的 Android 逆向工程实用手册（共收录 **111 篇** 系统化配方与专题文档 · **最后更新：2026-12-24 UTC+8**）。
 
 本 Cookbook 采用**场景驱动 + 动手演练场**的组织方式，帮助你快速找到解决特定问题的方法并立即在本地复现验证。
 
-> **🆕 Carbon (v2.1–v2.2) 最新更新（2026-12-24 UTC+8）**：
-> - **新增三大核心专章**：`T15` [JADX 静态分析与高级反编译指南](./02-tools/static/jadx_guide/)、`R41` [AI/LLM 辅助逆向与反混淆对抗实战](./01-recipes/analysis/llm_assisted_deobfuscation/)（配套四关挑战靶场）、`R42` [Play Integrity 与 TEE 硬件密钥证明深度对抗](./01-recipes/anti-detection/play_integrity_and_key_attestation/)。
-> - **新增 6 大端到端「实战演练场 (Hands-on Labs)」**：为 JADX（30 秒本地构建混淆 DEX + `jadx-script` 静态解密 + Frida `app_process64` 联调）、LLM 反混淆（Z3 证明不透明谓词 + ASLR `setarch -R` 动态基址排雷）、Key Attestation（Frida 触发证明 + 纯 Python ASN.1 TLV 解码器）、[JNI 开发](./01-recipes/native/jni_development/)（`playground/` 双工程与 `ArtMethod` 直接注册实测）、[App 混合加密案例](./03-case-studies/case_study_app_encryption/)（RSA-OAEP + AES-GCM + HMAC 防重放本地网关沙箱）、[JA4+ 指纹](./01-recipes/network/ja4_fingerprinting/)（零依赖本地 TLS 握手探针）注入完整可运行实验。
-> - **离线 PDF 全量重制与零断链核验**：重新生成全量 **108 章节新版 PDF (v2.2)**，完成 [环境配置](./00-quick-start/setup/)、[关于本书](./00-quick-start/intro/)、[JA3 指纹](./01-recipes/network/ja3_fingerprinting/)、[消息队列](./04-reference/engineering/message_queues/) 深度重构与 [`numbering` v2.2 编号体系](./05-appendix/numbering/) 全站零断链核验。
+> **🆕 Carbon (v2.1–v2.3) 最新更新（2026-12-24 UTC+8）**：
+> - **新增七大核心盲区专章**：
+>   - **v2.3 新增**：`R43` [Protobuf、gRPC 与私有二进制序列化协议逆向实战](./01-recipes/network/protobuf_and_grpc_reversing/)、`R44` [白盒密码学 (White-Box AES/SM4) 逆向、侧信道 (DCA) 与差分故障攻击 (DFA) 实战](./01-recipes/network/whitebox_crypto_and_dfa/)、`C09` [React Native (Hermes 字节码) 与 Kotlin Multiplatform 跨平台应用逆向案例](./03-case-studies/case_react_native_and_kmp/)、`X06` [顶会论文、技术频道与研究站点精读全景](./05-appendix/academic_papers_and_channels/)；
+>   - **v2.1 新增**：`T15` [JADX 静态分析与高级反编译指南](./02-tools/static/jadx_guide/)、`R41` [AI/LLM 辅助逆向与反混淆对抗实战](./01-recipes/analysis/llm_assisted_deobfuscation/)（配套四关挑战靶场）、`R42` [Play Integrity 与 TEE 硬件密钥证明深度对抗](./01-recipes/anti-detection/play_integrity_and_key_attestation/)。
+> - **全套零门槛「实战演练场 (Hands-on Labs)」与文献全面勘误核验**：累计 **10+ 篇 Android 核心章节**内置零外部依赖的可运行演练脚本（含纯 Python 查表式 WB-AES 第 9 轮 DFA 密钥求解器、gRPC+Protobuf 盲解与 `.proto` 推导器、Hermes HBC 文件头解析与 SHA-1 补丁器、湖仓流式 ETL 沙箱等）；彻底清理附录与正文中历史讹误的 arXiv 文献，升级为 **100% 核验通过的 S&P / USENIX / CCS / CHES 顶会论文库、国内外硬核频道与 Dojo 靶场导航**，并全量重新生成 **112 章节新版 PDF (v2.3)**。
 
 ---
 
@@ -33,24 +34,26 @@ weight: 1
 - **遇到问题？** 直接查看 [Recipes](#recipes) 章节，找到对应场景的解决方案
 - **学习工具？** 查看 [Tools](#tools) 章节，了解各类动静态工具的使用与内核原理
 - **参考案例？** 浏览 [Case Studies](#case-studies)，学习完整行业级实战分析流程
-- **查阅资料？** 访问 [Reference](#reference)，深入理解底层架构与工程化落地
+- **查阅资料与论文？** 访问 [Reference](#reference) 与 [顶会论文/学习频道全景](./05-appendix/academic_papers_and_channels/)
 
 ### 📚 学习路径
-1. **新手入门**: Reference / Foundations → Tools → Recipes
+1. **新手入门**: Reference / Foundations → Tools → Recipes → [学习资源与频道](./05-appendix/learning_resources/)
 2. **实战为主**: Recipes → Tools → Case Studies
-3. **进阶提升**: Case Studies → Reference / Advanced → [LLM 反混淆靶场](./01-recipes/analysis/llm_assisted_deobfuscation/)
+3. **进阶研究**: Case Studies → Reference / Advanced → [LLM 反混淆靶场](./01-recipes/analysis/llm_assisted_deobfuscation/) → [顶会论文精读](./05-appendix/academic_papers_and_channels/)
 
 ---
 
 ## 🎯 Recipes
 
-按场景分类的实战菜谱，共 **7 大领域、42 篇** 可直接复用的解决方案。
+按场景分类的实战菜谱，共 **7 大领域、44 篇** 可直接复用的解决方案。
 
-### 🌐 [Network - 网络与加密](./01-recipes/network/)
-解决网络抓包、加密算法还原、TLS 客户端指纹识别与伪造等问题。
+### 🌐 [Network - 网络、二进制协议与密码学](./01-recipes/network/)
+解决网络抓包、Protobuf/gRPC 私有协议还原、白盒密码 DFA/DCA 破解、TLS 客户端指纹识别与伪造等问题。
 
 - [Network Sniffing](./01-recipes/network/network_sniffing/) - 网络协议分析与全流量抓包
+- [Protobuf & gRPC Reversing](./01-recipes/network/protobuf_and_grpc_reversing/) - Protobuf Wire 盲解、gRPC 帧解包与 `.proto` Schema 还原（含零依赖实验）
 - [Crypto Analysis](./01-recipes/network/crypto_analysis/) - 密码学算法识别与密钥定位
+- [White-Box Crypto & DFA](./01-recipes/network/whitebox_crypto_and_dfa/) - 白盒 AES/SM4 查表原理、DCA 侧信道与第 9 轮 DFA 差分故障密钥提取（含实验）
 - [TLS Fingerprinting](./01-recipes/network/tls_fingerprinting_guide/) - TLS 指纹识别与绕过总览
 - [JA3 Fingerprinting](./01-recipes/network/ja3_fingerprinting/) - JA3/JA3S 指纹提取与 `curl_cffi`/uTLS 伪造
 - [JA4 Fingerprinting](./01-recipes/network/ja4_fingerprinting/) - 新一代 JA4+ 指纹族系深度解析
@@ -63,7 +66,7 @@ weight: 1
 - [Play Integrity & Key Attestation](./01-recipes/anti-detection/play_integrity_and_key_attestation/) - Play Integrity 与 TEE 硬件密钥证明深度对抗
 - [App Hardening Identification](./01-recipes/anti-detection/app_hardening_identification/) - 主流商业加固厂商特征识别
 - [Device Fingerprinting & Bypass](./01-recipes/anti-detection/device_fingerprinting_and_bypass/) - 设备指纹采集链路与改机伪造
-- [Captcha Bypassing](./01-recipes/anti-detection/captcha_bypassing_techniques/) - 移动端滑块、点选与行为验证码突破
+- [Captcha Bypassing](./01-recipes/anti-detection/captcha_bypassing_techniques/) - 移动端滑块、点选与行为验证码机制分析
 - [Mobile App Security & Anti Bot](./01-recipes/anti-detection/mobile_app_sec_and_anti_bot/) - 移动应用安全体系与反机器人风控架构
 
 ### 📦 [Unpacking - 脱壳与修复](./01-recipes/unpacking/)
@@ -147,15 +150,16 @@ weight: 1
 
 ## 📚 Case Studies
 
-真实行业场景的深度综合案例分析（共 **8 篇**）。
+真实行业场景与跨平台引擎的深度综合案例分析（共 **9 篇**）。
 
 - [Anti Analysis Techniques](./03-case-studies/case_anti_analysis_techniques/) - 高强度反调试、反注入与自校验综合对抗案例
 - [Music Apps](./03-case-studies/case_music_apps/) - 音乐流媒体 App 私有协议与音频加密还原案例
 - [Social Media & Anti Bot](./03-case-studies/case_social_media_and_anti_bot/) - 头部社交平台设备风控与签名体系分析案例
-- [App Encryption](./03-case-studies/case_study_app_encryption/) - 端到端请求体加密与白盒密钥保护逆向案例
+- [App Encryption](./03-case-studies/case_study_app_encryption/) - 端到端请求体加密与混合密钥保护逆向案例
 - [Video Apps & DRM](./03-case-studies/case_video_apps_and_drm/) - 视频流媒体播放链路与 Widevine DRM 保护分析案例
 - [Unity Games (Il2Cpp)](./03-case-studies/case_unity_games/) - Unity IL2CPP 元数据恢复与游戏逻辑逆向案例
 - [Flutter Apps](./03-case-studies/case_flutter_apps/) - Flutter Dart AOT (`libapp.so`) 符号恢复与抓包 Hook 案例
+- [React Native (Hermes) & KMP](./03-case-studies/case_react_native_and_kmp/) - Hermes HBC 字节码反编译、JSI/TurboModules Hook 与 Kotlin 协程/KMP 还原案例
 - [Malware Analysis](./03-case-studies/case_malware_analysis/) - Android 银行木马动态脱壳、C2 协议与行为取证案例
 
 ---
@@ -205,7 +209,7 @@ Android 系统架构、文件格式、编译运行时与安全机制演进（16 
 - [Message Queues](./04-reference/engineering/message_queues/) - 消息队列在签名 RPC 削峰与分布式采集调度中的实战
 - [Redis](./04-reference/engineering/redis/) - Redis 高频数据结构、分布式锁与去重布隆过滤器速查
 - **[Data Analysis - 数据分析子专题](./04-reference/engineering/data-analysis/)**：
-  - [Data Warehousing & Processing](./04-reference/engineering/data-analysis/data_warehousing_and_processing/) - 数仓分层与批流计算选型总览
+  - [Data Warehousing & Processing](./04-reference/engineering/data-analysis/data_warehousing_and_processing/) - ODS-ADS 数仓分层、现代湖仓 (Iceberg/Paimon) 与实时列式 OLAP (ClickHouse/DuckDB)
   - [Message Queues Deep Dive](./04-reference/engineering/data-analysis/message_queues/) - Kafka / RabbitMQ / RocketMQ 集群架构深度剖析
   - [Apache Flink](./04-reference/engineering/data-analysis/flink/) - Flink 实时流计算与状态管理
   - [Apache Spark](./04-reference/engineering/data-analysis/spark/) - Spark RDD/SQL 大规模批处理
@@ -216,13 +220,14 @@ Android 系统架构、文件格式、编译运行时与安全机制演进（16 
 
 ## 📎 [Appendix - 附录](./05-appendix/)
 
-社区开源生态、术语速查与全书索引（5 篇）。
+社区开源生态、顶会论文、视频频道、靶场与全书索引（6 篇）。
 
-- [Github Projects](./05-appendix/github_projects/) - 逆向工程精选 GitHub 开源工具与仓库大全
-- [Learning Resources](./05-appendix/learning_resources/) - 经典书籍、顶会论文、优质博客与课程汇总
+- [Academic Papers & Channels](./05-appendix/academic_papers_and_channels/) - **NEW!** 顶会论文（S&P/USENIX/CCS/CHES）、硬核视频频道与 Dojo 研究站点精读全景
+- [Github Projects](./05-appendix/github_projects/) - 逆向工程精选 GitHub 开源工具与仓库大全（含 2024–2026 前沿生态）
+- [Learning Resources](./05-appendix/learning_resources/) - 经典书籍、已核验论文、优质博客与课程汇总
 - [CTF Platforms](./05-appendix/ctf_platforms/) - Android 与二进制逆向 CTF 演练平台推荐
 - [Glossary](./05-appendix/glossary/) - 逆向工程核心术语中英对照词典
-- [Numbering System](./05-appendix/numbering/) - 本书 `Q/R/T/C/F/A/E/X` 配方编号索引系统 (v2.1)
+- [Numbering System](./05-appendix/numbering/) - 本书 `Q/R/T/C/F/A/E/X` 配方编号索引系统 (v2.3)
 
 ---
 
@@ -230,16 +235,16 @@ Android 系统架构、文件格式、编译运行时与安全机制演进（16 
 
 ### 我想...
 
-- **抓包分析 HTTPS 流量** → [Network Sniffing](./01-recipes/network/network_sniffing/)
+- **抓包分析 HTTPS 或无 Schema 还原 Protobuf / gRPC** → [Network Sniffing](./01-recipes/network/network_sniffing/) / [Protobuf & gRPC Reversing](./01-recipes/network/protobuf_and_grpc_reversing/)
+- **破解白盒 AES/SM4 查表密钥** → [White-Box Crypto & DFA](./01-recipes/network/whitebox_crypto_and_dfa/)
+- **逆向 React Native Hermes 字节码或 Flutter / Unity** → [React Native & KMP](./03-case-studies/case_react_native_and_kmp/) / [Flutter](./03-case-studies/case_flutter_apps/) / [Unity](./03-case-studies/case_unity_games/)
 - **静态反编译 APK 查看 Java 代码** → [JADX Guide](./02-tools/static/jadx_guide/)
 - **绕过 Frida 反调试检测** → [Frida Anti Debugging](./01-recipes/anti-detection/frida_anti_debugging/)
 - **突破 Play Integrity 与硬件密钥证明** → [Play Integrity & Key Attestation](./01-recipes/anti-detection/play_integrity_and_key_attestation/)
 - **脱壳加固应用与修复 SO** → [Frida Unpacking & SO Fixing](./01-recipes/unpacking/frida_unpacking_and_so_fixing/)
 - **还原 OLLVM 混淆或挑战 AI 反混淆** → [OLLVM Deobfuscation](./01-recipes/analysis/ollvm_deobfuscation/) / [LLM-Assisted Deobfuscation](./01-recipes/analysis/llm_assisted_deobfuscation/)
-- **学习 KernelSU 内核级 Root** → [KernelSU Guide](./02-tools/dynamic/kernelsu_guide/)
-- **使用 eBPF 无痕抓取明文流量** → [eBPF Guide](./02-tools/dynamic/ebpf_guide/) / [eBPF Scripts](./01-recipes/scripts/ebpf_scripts/)
-- **查阅开箱即用的 Frida 脚本** → [Frida Common Scripts](./01-recipes/scripts/frida_common_scripts/)
-- **了解 Android 4.4–15 各版本安全限制** → [Android Version Security Evolution](./04-reference/foundations/android_version_security_evolution/)
+- **使用 KernelSU 与 eBPF 无痕抓取明文流量** → [KernelSU Guide](./02-tools/dynamic/kernelsu_guide/) / [eBPF Guide](./02-tools/dynamic/ebpf_guide/)
+- **跟进顶会论文、硬核 YouTube/B站频道与练习站点** → [Academic Papers & Channels](./05-appendix/academic_papers_and_channels/)
 
 ---
 

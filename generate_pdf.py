@@ -63,9 +63,9 @@ PROJECTS = {
         "subtitle": "从入门到精通的 Android 逆向与安全分析实战手册",
         "created_date": "2025-08-01",
         "topics": [
-            "108 篇场景化实战配方、底层参考与端到端动手演练场 (Hands-on Labs)",
+            "112 篇场景化实战配方、底层参考与端到端动手演练场 (Hands-on Labs)",
             "涵盖 Frida、Unidbg、Xposed、KernelSU、eBPF、JADX、IDA Pro、Ghidra",
-            "深入 OLLVM/VMP 反混淆、Play Integrity 硬件密钥证明与 AI/LLM 辅助逆向"
+            "深入 OLLVM/VMP 反混淆、白盒密码 DFA、Protobuf/gRPC、Hermes/KMP、Play Integrity 与顶会论文导读"
         ]
     },
     "web": {
@@ -79,9 +79,9 @@ PROJECTS = {
         "subtitle": "从入门到精通的 Web 逆向与数据采集实战手册",
         "created_date": "2025-10-13",
         "topics": [
-            "79 篇系统化原理、工具实战、进阶配方与本地可运行实验靶场",
-            "涵盖 DevTools、Burp Suite、Wireshark、Playwright、Babel AST 与 V8 字节码",
-            "深入 OB/JSVMP/Wasm 逆向、多维浏览器与 JA3/JA4 指纹及分布式工程架构"
+            "84 篇系统化原理、工具实战、进阶配方与本地可运行实验靶场",
+            "涵盖 DevTools、Burp Suite、Wireshark、Playwright、Babel AST、Webpack/Vite 与 V8 字节码",
+            "深入 OB/JSVMP/Wasm、gRPC-Web/Protobuf、WebGL/WebGPU/Audio 指纹及顶会论文与靶场全景"
         ]
     }
 }
@@ -98,7 +98,7 @@ ANDROID_RECIPE_NUMBERS = {
     "00-Quick-Start/_index.md": "Q02",
     "00-Quick-Start/setup.md": "Q03",
 
-    # Recipes (R01-R42)
+    # Recipes (R01-R44)
     "01-Recipes/Analysis/re_workflow.md": "R01",
     "01-Recipes/Network/network_sniffing.md": "R02",
     "01-Recipes/Scripts/objection_snippets.md": "R03",
@@ -141,6 +141,8 @@ ANDROID_RECIPE_NUMBERS = {
     "01-Recipes/Automation/web_anti_scraping.md": "R40",
     "01-Recipes/Analysis/llm_assisted_deobfuscation.md": "R41",
     "01-Recipes/Anti-Detection/play_integrity_and_key_attestation.md": "R42",
+    "01-Recipes/Network/protobuf_and_grpc_reversing.md": "R43",
+    "01-Recipes/Network/whitebox_crypto_and_dfa.md": "R44",
 
     # Tools - Dynamic (T01-T06, T11-T14)
     "02-Tools/Dynamic/frida_guide.md": "T01",
@@ -161,7 +163,7 @@ ANDROID_RECIPE_NUMBERS = {
     # Tools - Cheatsheets (T10)
     "02-Tools/Cheatsheets/adb_cheatsheet.md": "T10",
 
-    # Case Studies (C01-C08)
+    # Case Studies (C01-C09)
     "03-Case-Studies/case_anti_analysis_techniques.md": "C01",
     "03-Case-Studies/case_music_apps.md": "C02",
     "03-Case-Studies/case_social_media_and_anti_bot.md": "C03",
@@ -170,6 +172,7 @@ ANDROID_RECIPE_NUMBERS = {
     "03-Case-Studies/case_unity_games.md": "C06",
     "03-Case-Studies/case_flutter_apps.md": "C07",
     "03-Case-Studies/case_malware_analysis.md": "C08",
+    "03-Case-Studies/case_react_native_and_kmp.md": "C09",
 
     # Reference - Foundations (F01-F16)
     "04-Reference/Foundations/apk_structure.md": "F01",
@@ -212,12 +215,13 @@ ANDROID_RECIPE_NUMBERS = {
     "04-Reference/Engineering/automation_vs_api_reverse.md": "E10",
     "04-Reference/Engineering/Data-Analysis/message_queues.md": "E11",
 
-    # Appendix (X01-X05)
+    # Appendix (X01-X06)
     "05-Appendix/github_projects.md": "X01",
     "05-Appendix/learning_resources.md": "X02",
     "05-Appendix/ctf_platforms.md": "X03",
     "05-Appendix/glossary.md": "X04",
     "05-Appendix/numbering.md": "X05",
+    "05-Appendix/academic_papers_and_channels.md": "X06",
 }
 
 WEB_RECIPE_NUMBERS = {
@@ -261,7 +265,7 @@ WEB_RECIPE_NUMBERS = {
     "03-Basic-Recipes/dynamic_parameter_analysis.md": "R06",
     "03-Basic-Recipes/websocket_reversing.md": "R07",
 
-    # Recipes - Advanced (R08-R20)
+    # Recipes - Advanced (R08-R23)
     "04-Advanced-Recipes/javascript_deobfuscation.md": "R08",
     "04-Advanced-Recipes/captcha_bypass.md": "R09",
     "04-Advanced-Recipes/browser_fingerprinting.md": "R10",
@@ -275,6 +279,9 @@ WEB_RECIPE_NUMBERS = {
     "04-Advanced-Recipes/tls_fingerprinting.md": "R18",
     "04-Advanced-Recipes/http2_http3.md": "R19",
     "04-Advanced-Recipes/pwa_service_worker.md": "R20",
+    "04-Advanced-Recipes/webpack_and_bundler_reversing.md": "R21",
+    "04-Advanced-Recipes/protobuf_and_grpc_web_reversing.md": "R22",
+    "04-Advanced-Recipes/webgl_audio_and_hardware_fingerprinting.md": "R23",
 
     # Case Studies (C01-C06)
     "05-Case-Studies/case_ecommerce.md": "C01",
@@ -321,10 +328,11 @@ WEB_RECIPE_NUMBERS = {
     "10-Troubleshooting/data_issues.md": "D05",
     "10-Troubleshooting/docker_issues.md": "D06",
 
-    # Appendix (X01-X03)
+    # Appendix (X01-X04)
     "11-Resources/github_projects.md": "X01",
     "11-Resources/learning_resources.md": "X02",
     "11-Resources/faq.md": "X03",
+    "11-Resources/academic_papers_and_channels.md": "X04",
 }
 
 # Combined for backward compatibility - used by functions that need both
@@ -624,7 +632,7 @@ class UnifiedPDFConverter:
         now_cn = datetime.now(tz_cn)
         self.revision_date = now_cn.strftime("%Y-%m-%d")
         self.revision_datetime = now_cn.strftime("%Y-%m-%d %H:%M (UTC+8)")
-        self.version_str = "v2.2"
+        self.version_str = "v2.3"
 
         os.makedirs(self.output_dir, exist_ok=True)
         if use_cache:
@@ -823,19 +831,19 @@ class UnifiedPDFConverter:
         if self.project_key == "android":
             return """
                 <ul style="font-size: 9.5pt; color: #444; line-height: 1.8; margin: 0; padding-left: 20pt;">
-                    <li><strong>零基础入门</strong>：快速入门(Q01-Q03) → 基础知识(F01-F16) → 工具指南(T15 JADX / T01 Frida) → 基础配方(R01-R08)</li>
-                    <li><strong>安全研究员</strong>：反检测与硬件证明(R14-R18, R42) → 脱壳修复(R09-R13) → OLLVM/VMP/eBPF/LLM 反混淆(R19-R22, R36-R41) → 案例(C01-C08)</li>
-                    <li><strong>数据工程师</strong>：网络与 JA3/JA4 指纹(R02, R11, R23-R25) → 自动化集群(R28-R35, R40) → 工程实践(E01-E11)</li>
+                    <li><strong>零基础入门</strong>：快速入门(Q01-Q03) → 基础知识(F01-F16) → 工具指南(T15 JADX / T01 Frida) → 基础配方(R01-R08) → 学习频道(X02/X06)</li>
+                    <li><strong>安全研究员</strong>：反检测与硬件证明(R14-R18, R42) → 脱壳与白盒密码(R09-R13, R44) → OLLVM/VMP/eBPF/LLM 反混淆(R19-R22, R36-R41) → 案例(C01-C09) → 顶会论文(X06)</li>
+                    <li><strong>数据工程师</strong>：网络/Protobuf/gRPC 与 JA3/JA4 指纹(R02, R43, R11, R23-R25) → 自动化集群(R28-R35, R40) → 现代湖仓与工程实践(E01-E11)</li>
                     <li><strong>系统与内核</strong>：内核与安全演进(F14-F16) → KernelSU / eBPF 原理(T11-T14) → AOSP 定制与改机(A01-A08)</li>
                 </ul>
             """
         else:
             return """
                 <ul style="font-size: 9.5pt; color: #444; line-height: 1.8; margin: 0; padding-left: 20pt;">
-                    <li><strong>零基础入门</strong>：快速入门(Q01-Q04) → 基础知识(F01-F10) → 工具指南(T01-T10) → 基础配方(R01-R07)</li>
-                    <li><strong>安全研究员</strong>：进阶配方(R08-R20: OB/JSVMP/Wasm/多维指纹) → 案例分析(C01-C06) → 问题排查(D01-D06)</li>
+                    <li><strong>零基础入门</strong>：快速入门(Q01-Q04) → 基础知识(F01-F10: 浏览器架构/V8/WebIDL) → 工具指南(T01-T10) → 基础配方(R01-R07)</li>
+                    <li><strong>安全研究员</strong>：进阶配方(R08-R23: Webpack&amp;RPC/OB/JSVMP/Wasm/gRPC-Web/多维硬件指纹) → 案例分析(C01-C06) → 顶会论文与靶场(X04)</li>
                     <li><strong>数据工程师</strong>：基础配方(R) → 工程实践(E01-E07) → 项目模板(P01-P05) → 脚本集合(S01-S04)</li>
-                    <li><strong>前端开发者</strong>：基础知识(F) → V8 字节码与 AST 工具(T08/T10) → JS 保护与加固(R08/R11/R14) → 速查手册(H01-H05)</li>
+                    <li><strong>前端开发者</strong>：基础知识(F) → V8 字节码与 AST 工具(T08/T10) → JS 保护与加固(R08/R11/R14/R21) → 速查手册(H01-H05)</li>
                 </ul>
             """
 
@@ -846,18 +854,18 @@ class UnifiedPDFConverter:
                 <table style="width: 100%; font-size: 9pt; border-collapse: collapse; margin: 8pt 0;">
                     <tr style="background: #e8f4fd;">
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>Q</strong> - 快速入门 (3)</td>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>R</strong> - 实战配方 (42)</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>R</strong> - 实战配方 (44)</td>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>T</strong> - 工具指南 (15)</td>
                     </tr>
                     <tr>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>C</strong> - 案例分析 (8)</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>C</strong> - 案例分析 (9)</td>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>F</strong> - 基础知识 (16)</td>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>A</strong> - 进阶主题 (8)</td>
                     </tr>
                     <tr style="background: #e8f4fd;">
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>E</strong> - 工程实践 (11)</td>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>X</strong> - 附录资源 (5)</td>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>合计</strong>: 108 章节</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>X</strong> - 附录与顶会论文 (6)</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>合计</strong>: 112 章节</td>
                     </tr>
                 </table>
             """
@@ -870,7 +878,7 @@ class UnifiedPDFConverter:
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>T</strong> - 工具指南 (10)</td>
                     </tr>
                     <tr>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>R</strong> - 实战配方 (20)</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>R</strong> - 实战配方 (23)</td>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>C</strong> - 案例分析 (6)</td>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>E</strong> - 工程实践 (7)</td>
                     </tr>
@@ -881,8 +889,8 @@ class UnifiedPDFConverter:
                     </tr>
                     <tr>
                         <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>D</strong> - 问题排查 (6)</td>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>X</strong> - 附录资源 (3)</td>
-                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>合计</strong>: 80 章节</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>X</strong> - 附录与顶会论文 (4)</td>
+                        <td style="padding: 6pt 10pt; border: 1px solid #bbdefb;"><strong>合计</strong>: 84 章节</td>
                     </tr>
                 </table>
             """
@@ -919,7 +927,7 @@ class UnifiedPDFConverter:
                 <p>Online Site: https://overkazaf.github.io/reverse_engineering/</p>
                 <p style="margin-top: 22pt;">Created: {self.created_date}</p>
                 <p><strong>Last Updated: {self.revision_datetime}</strong></p>
-                <p>Version: <strong>{self.version_str} (Carbon Deep Audit &amp; Hands-on Labs Edition)</strong></p>
+                <p>Version: <strong>{self.version_str} (Carbon Deep Audit, Hands-on Labs &amp; Academic Panorama Edition)</strong></p>
             </div>
             <div style="page-break-before: always;margin-top: 50pt; padding: 25pt 40pt; text-align: center;">
                 <p style="font-size: 12pt; font-style: italic; color: #555; line-height: 1.8; margin-bottom: 8pt;">
@@ -941,7 +949,7 @@ class UnifiedPDFConverter:
             </div>
             <div style="page-break-before: always;margin-top: 25pt; padding: 20pt 32pt; background-color: #fff8e1; border-radius: 8pt; border-left: 4px solid #ffa726; text-align: left;">
                 <p style="font-size: 13pt; color: #e65100; font-weight: 600; margin-bottom: 12pt; text-align: center;">
-                    写在前面（人机协作演进至 Carbon v2.2）
+                    写在前面（人机协作演进至 Carbon v2.3）
                 </p>
                 <p style="font-size: 9.8pt; color: #444; line-height: 1.85; text-align: justify; margin-bottom: 10pt;">
                     <strong>逆向工程</strong>，这门充满魅力的技术艺术，既需要扎实的编程功底，也需要对系统底层的深刻理解。本书源于将零散逆向实战碎片系统串联成清晰学习路径的初心，更是一场跨越数代前沿大模型的<strong>人机协作创作实验</strong>：
@@ -949,7 +957,7 @@ class UnifiedPDFConverter:
                 <ul style="font-size: 9.6pt; color: #444; line-height: 1.8; margin-bottom: 10pt;">
                     <li><strong>Claude Code Opus 4.5</strong> 化身"牛马程序员"，负责早期工程代码编写、Hugo 架构迁移与批量格式治理；</li>
                     <li><strong>Gemini Pro 3.0</strong> 担当"科研老师傅"，负责从学术前沿论文到工业界实践的系统调研梳理；</li>
-                    <li><strong>Carbon（Google Antigravity · Gemini 4 Carbon）</strong> 化身"全栈总审校与前沿攻坚架构师"，在最新 v2.1–v2.2 迭代中完成全仓深度查漏补缺、增补 JADX / Play Integrity 硬件密钥证明 / AI 反混淆对抗等重磅章节、为十余篇核心章节注入零门槛可复现的<strong>「实战演练场 (Hands-on Labs)」</strong>，并完成全站 15,800+ 内部链接零断链构建核验；</li>
+                    <li><strong>Carbon（Google Antigravity · Gemini 4 Carbon）</strong> 化身"全栈总审校与前沿攻坚架构师"，在 v2.1–v2.3 多轮迭代中完成全仓深度查漏补缺、增补 JADX / Play Integrity 硬件密钥证明 / 白盒密码 DFA / Protobuf &amp; gRPC / React Native Hermes / Webpack &amp; JSRPC / 顶会论文精读等 11 大重磅专章、注入 24+ 个零门槛<strong>「实战演练场 (Hands-on Labs)」</strong>，彻底清零历史讹误文献并完成全站 16,500+ 内部链接零断链构建核验；</li>
                     <li>而我（<strong>+5</strong>）则作为"Agent 善后工程师"，结合一线实战经验负责全书顶层架构设计、靶场命题与关键技术把关。</li>
                 </ul>
             </div>

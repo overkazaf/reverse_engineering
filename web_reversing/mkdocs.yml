@@ -45,10 +45,13 @@ nav:
     - WebSocket 逆向: 03-Basic-Recipes/websocket_reversing.md
   - 进阶配方:
     - JavaScript 反混淆: 04-Advanced-Recipes/javascript_deobfuscation.md
+    - Webpack 与现代打包器逆向: 04-Advanced-Recipes/webpack_and_bundler_reversing.md
     - 验证码绕过: 04-Advanced-Recipes/captcha_bypass.md
     - 浏览器指纹: 04-Advanced-Recipes/browser_fingerprinting.md
+    - WebGL/WebGPU 与音频硬件指纹: 04-Advanced-Recipes/webgl_audio_and_hardware_fingerprinting.md
     - JavaScript VM 保护: 04-Advanced-Recipes/javascript_vm_protection.md
     - WebAssembly 逆向: 04-Advanced-Recipes/webassembly_reversing.md
+    - Web 二进制协议 (Protobuf/gRPC-Web) 与流式接口: 04-Advanced-Recipes/protobuf_and_grpc_web_reversing.md
     - 反爬虫深度分析: 04-Advanced-Recipes/anti_scraping_deep_dive.md
     - 前端加固技术: 04-Advanced-Recipes/frontend_hardening.md
     - CSP 绕过: 04-Advanced-Recipes/csp_bypass.md
@@ -121,4 +124,5 @@ nav:
 - 附录:
   - GitHub 开源项目: 11-Resources/github_projects.md
   - 学习资源: 11-Resources/learning_resources.md
+  - 顶会论文、学习频道与实战靶场: 11-Resources/academic_papers_and_channels.md
   - 常见问题: 11-Resources/faq.md

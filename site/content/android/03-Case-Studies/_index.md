@@ -1,11 +1,12 @@
 ---
 title: "案例研究"
 date: 2025-06-08
+lastmod: 2026-12-24
 tags: ["Android", "实战", "案例分析", "DRM", "风控"]
 weight: 20
 ---
 
-本章收录了 8 个真实 Android 行业场景的深度逆向分析案例，覆盖流媒体、社交风控、跨平台引擎与恶意样本取证。每个案例均串联了抓包、反检测、脱壳修复、算法定位到策略总结的完整实战闭环。
+本章收录了 9 个真实 Android 行业场景的深度逆向分析案例，覆盖流媒体、社交风控、跨平台引擎与恶意样本取证。每个案例均串联了抓包、反检测、脱壳修复、算法定位到策略总结的完整实战闭环。
 
 ## 章节导航
 
@@ -18,6 +19,7 @@ weight: 20
 ### 跨平台引擎技术栈案例
 - [Flutter 应用逆向案例](case_flutter_apps/) - Dart AOT (`libapp.so`) 产物结构、BoringSSL 无代理抓包与 Blutter 符号恢复
 - [Unity 游戏逆向案例](case_unity_games/) - Unity IL2CPP `global-metadata.dat` 恢复、Il2CppDumper 与资源解密实战
+- [React Native (Hermes 字节码) 与 Kotlin Multiplatform 跨平台应用逆向案例](case_react_native_and_kmp/) - Hermes 字节码 (`index.android.bundle`) 结构拆解、新架构 JSI/TurboModules Hook 与 Kotlin 协程/KMP 状态机还原
 
 ### 安全对抗与威胁分析案例
 - [反分析技术案例](case_anti_analysis_techniques/) - 多层反调试、完整性自校验、反注入与混淆保护的综合拆解
