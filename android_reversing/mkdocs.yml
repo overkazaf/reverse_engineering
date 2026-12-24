@@ -1,143 +1,132 @@
 site_name: Android RE Cookbook
 docs_dir: docs
-theme:
-  name: material
-  custom_dir: docs/custom_theme
-  features:
-  - navigation.tabs
-  - navigation.top
-  - search.suggest
-  - search.highlight
-  - navigation.instant
-  palette:
-  - scheme: default
-    toggle:
-      icon: material/brightness-7
-      name: Switch to dark mode
-  - scheme: slate
-    toggle:
-      icon: material/brightness-4
-      name: Switch to light mode
-extra_css:
-- https://uicdn.toast.com/editor/latest/toastui-editor.min.css
-- css/chat.css
-extra_javascript:
-- https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js
-- https://cdn.jsdelivr.net/npm/marked/marked.min.js
-- js/editor.js
-- js/chat.js
-- js/interview.js
 nav:
-- 首页: index.md
+- 首页: _index.md
 - 快速入门:
   - "Q01: 关于本书": 00-Quick-Start/intro.md
-  - "Q02: 快速入门": 00-Quick-Start/index.md
-  - "Q03: 环境配置": 00-Quick-Start/setup.md
+  - "Q02: 10 分钟快速入门": 00-Quick-Start/_index.md
+  - "Q03: 环境配置指南": 00-Quick-Start/setup.md
 - 实战配方:
-  # ===== 入门基础 (R01-R03) =====
-  - "R01: 逆向工程完整工作流程": 01-Recipes/Analysis/re_workflow.md
-  - "R02: 网络抓包分析": 01-Recipes/Network/network_sniffing.md
-  - "R03: Objection 快速分析": 01-Recipes/Scripts/objection_snippets.md
-  # ===== 核心分析 (R04-R08) =====
-  - "R04: 静态分析深入": 01-Recipes/Analysis/static_analysis_deep_dive.md
-  - "R05: 动态分析深入": 01-Recipes/Analysis/dynamic_analysis_deep_dive.md
-  - "R06: Frida 常用脚本": 01-Recipes/Scripts/frida_common_scripts.md
-  - "R07: JNI 开发原理": 01-Recipes/Native/jni_development.md
-  - "R08: SO 编译与加载": 01-Recipes/Native/so_compilation.md
-  # ===== 脱壳与解密 (R09-R13) =====
-  - "R09: 脱壳技术概述": 01-Recipes/Unpacking/un-packing.md
-  - "R10: Frida 脱壳实战": 01-Recipes/Unpacking/frida_unpacking_and_so_fixing.md
-  - "R11: 加密算法分析": 01-Recipes/Network/crypto_analysis.md
-  - "R12: SO 字符串解密": 01-Recipes/Unpacking/so_string_deobfuscation.md
-  - "R13: Native 字符串混淆": 01-Recipes/Analysis/native_string_obfuscation.md
-  # ===== 反检测对抗 (R14-R18) =====
-  - "R14: 应用加固识别": 01-Recipes/Anti-Detection/app_hardening_identification.md
-  - "R15: Frida 反调试绕过": 01-Recipes/Anti-Detection/frida_anti_debugging.md
-  - "R16: Xposed 反调试绕过": 01-Recipes/Anti-Detection/xposed_anti_debugging.md
-  - "R17: 设备指纹与绕过": 01-Recipes/Anti-Detection/device_fingerprinting_and_bypass.md
-  - "R18: Native Hook 技术": 01-Recipes/Scripts/native_hooking.md
-  # ===== 高级反混淆 (R19-R22) =====
-  - "R19: SO 混淆与反混淆": 01-Recipes/Unpacking/so_obfuscation_deobfuscation.md
-  - "R20: OLLVM 反混淆": 01-Recipes/Analysis/ollvm_deobfuscation.md
-  - "R21: VMP 虚拟机分析": 01-Recipes/Analysis/vmp_analysis.md
-  - "R22: C 语言仿真脚本": 01-Recipes/Scripts/c_for_emulation.md
-  # ===== 网络与协议 (R23-R27) =====
-  - "R23: TLS 指纹识别": 01-Recipes/Network/tls_fingerprinting_guide.md
-  - "R24: JA3 指纹技术": 01-Recipes/Network/ja3_fingerprinting.md
-  - "R25: JA4 指纹技术": 01-Recipes/Network/ja4_fingerprinting.md
-  - "R26: 验证码绕过技术": 01-Recipes/Anti-Detection/captcha_bypassing_techniques.md
-  - "R27: 移动安全与反爬": 01-Recipes/Anti-Detection/mobile_app_sec_and_anti_bot.md
-  # ===== 自动化工程 (R28-R35) =====
-  - "R28: 自动化脚本": 01-Recipes/Scripts/automation_scripts.md
-  - "R29: Scrapy 爬虫框架": 01-Recipes/Automation/scrapy.md
-  - "R30: Scrapy-Redis 分布式": 01-Recipes/Automation/scrapy_redis_distributed.md
-  - "R31: 代理池设计": 01-Recipes/Automation/proxy_pool_design.md
-  - "R32: 拨号代理池": 01-Recipes/Automation/dial_up_proxy_pools.md
-  - "R33: Docker 部署": 01-Recipes/Automation/docker_deployment.md
-  - "R34: 虚拟化与容器": 01-Recipes/Automation/virtualization_and_containers.md
-  - "R35: 自动化设备农场": 01-Recipes/Automation/automation_and_device_farming.md
+  - 入门与方法论:
+    - "R01: 逆向工程完整工作流程": 01-Recipes/Analysis/re_workflow.md
+    - "R02: 网络抓包分析": 01-Recipes/Network/network_sniffing.md
+    - "R03: Objection 快速分析": 01-Recipes/Scripts/objection_snippets.md
+    - "R04: 静态分析深入": 01-Recipes/Analysis/static_analysis_deep_dive.md
+    - "R05: 动态分析深入": 01-Recipes/Analysis/dynamic_analysis_deep_dive.md
+    - "R06: Frida 常用脚本": 01-Recipes/Scripts/frida_common_scripts.md
+  - Native 与 JNI 基础:
+    - "R07: JNI 开发与调用原理": 01-Recipes/Native/jni_development.md
+    - "R08: SO 编译与加载": 01-Recipes/Native/so_compilation.md
+  - 脱壳与字符串还原:
+    - "R09: 脱壳技术概述": 01-Recipes/Unpacking/un-packing.md
+    - "R10: Frida 脱壳与 SO 修复实战": 01-Recipes/Unpacking/frida_unpacking_and_so_fixing.md
+    - "R11: 密码学算法识别与分析": 01-Recipes/Network/crypto_analysis.md
+    - "R12: SO 字符串解密": 01-Recipes/Unpacking/so_string_deobfuscation.md
+    - "R13: Native 层字符串混淆还原": 01-Recipes/Analysis/native_string_obfuscation.md
+  - 反检测与硬件完整性对抗:
+    - "R14: 应用加固厂商特征识别": 01-Recipes/Anti-Detection/app_hardening_identification.md
+    - "R15: Frida 反调试绕过": 01-Recipes/Anti-Detection/frida_anti_debugging.md
+    - "R16: Xposed/LSPosed 检测对抗": 01-Recipes/Anti-Detection/xposed_anti_debugging.md
+    - "R17: 设备指纹采集与绕过": 01-Recipes/Anti-Detection/device_fingerprinting_and_bypass.md
+    - "R18: Native Hook 模式集": 01-Recipes/Scripts/native_hooking.md
+    - "R42: Play Integrity 与硬件密钥证明深度对抗": 01-Recipes/Anti-Detection/play_integrity_and_key_attestation.md
+  - 高级反混淆、内核追踪与 AI 逆向:
+    - "R19: SO 二进制混淆与反混淆": 01-Recipes/Unpacking/so_obfuscation_deobfuscation.md
+    - "R20: OLLVM 反混淆实战": 01-Recipes/Analysis/ollvm_deobfuscation.md
+    - "R21: VMP 虚拟机保护逆向实战": 01-Recipes/Analysis/vmp_analysis.md
+    - "R22: C 语言离线算法仿真": 01-Recipes/Scripts/c_for_emulation.md
+    - "R36: eBPF Android 内核级逆向实战": 01-Recipes/Analysis/ebpf_android_reversing.md
+    - "R37: eBPF 常用追踪脚本集": 01-Recipes/Scripts/ebpf_scripts.md
+    - "R38: JavaScript Obfuscator 混淆还原": 01-Recipes/Analysis/js_obfuscator.md
+    - "R39: JavaScript VMP 逆向分析": 01-Recipes/Analysis/js_vmp.md
+    - "R41: AI / LLM 辅助逆向与反混淆对抗实战": 01-Recipes/Analysis/llm_assisted_deobfuscation.md
+  - 网络指纹与风控突破:
+    - "R23: TLS 指纹识别总览": 01-Recipes/Network/tls_fingerprinting_guide.md
+    - "R24: JA3 TLS 指纹识别与伪造实战": 01-Recipes/Network/ja3_fingerprinting.md
+    - "R25: JA4+ TLS/QUIC 指纹技术详解": 01-Recipes/Network/ja4_fingerprinting.md
+    - "R26: 验证码机制分析": 01-Recipes/Anti-Detection/captcha_bypassing_techniques.md
+    - "R27: 移动应用安全与风控体系": 01-Recipes/Anti-Detection/mobile_app_sec_and_anti_bot.md
+  - 自动化与规模化工程:
+    - "R28: 自动化控制脚本": 01-Recipes/Scripts/automation_scripts.md
+    - "R29: Scrapy 异步采集框架": 01-Recipes/Automation/scrapy.md
+    - "R30: Scrapy-Redis 分布式架构": 01-Recipes/Automation/scrapy_redis_distributed.md
+    - "R31: 高可用代理池设计": 01-Recipes/Automation/proxy_pool_design.md
+    - "R32: 动态拨号住宅代理池": 01-Recipes/Automation/dial_up_proxy_pools.md
+    - "R33: Docker 与 Kubernetes 部署": 01-Recipes/Automation/docker_deployment.md
+    - "R34: 虚拟化与云手机容器": 01-Recipes/Automation/virtualization_and_containers.md
+    - "R35: 真机群控与设备农场": 01-Recipes/Automation/automation_and_device_farming.md
+    - "R40: 跨端反爬虫技术全面指南": 01-Recipes/Automation/web_anti_scraping.md
 - 工具指南:
-  - 动态分析工具:
+  - 动态分析与内核工具:
     - "T01: Frida 使用指南": 02-Tools/Dynamic/frida_guide.md
     - "T02: Frida 内部原理": 02-Tools/Dynamic/frida_internals.md
-    - "T03: Xposed 使用指南": 02-Tools/Dynamic/xposed_guide.md
+    - "T03: Xposed/LSPosed 使用指南": 02-Tools/Dynamic/xposed_guide.md
     - "T04: Xposed 内部原理": 02-Tools/Dynamic/xposed_internals.md
     - "T05: Unidbg 使用指南": 02-Tools/Dynamic/unidbg_guide.md
     - "T06: Unidbg 内部原理": 02-Tools/Dynamic/unidbg_internals.md
+    - "T11: KernelSU 使用指南": 02-Tools/Dynamic/kernelsu_guide.md
+    - "T12: KernelSU 内部原理": 02-Tools/Dynamic/kernelsu_internals.md
+    - "T13: eBPF 使用指南": 02-Tools/Dynamic/ebpf_guide.md
+    - "T14: eBPF 内部原理": 02-Tools/Dynamic/ebpf_internals.md
   - 静态分析工具:
-    - "T07: Ghidra 入门": 02-Tools/Static/ghidra_guide.md
-    - "T08: IDA Pro 入门": 02-Tools/Static/ida_pro_guide.md
-    - "T09: Radare2 入门": 02-Tools/Static/radare2_guide.md
+    - "T15: JADX 静态分析与高级反编译指南": 02-Tools/Static/jadx_guide.md
+    - "T07: Ghidra 使用指南": 02-Tools/Static/ghidra_guide.md
+    - "T08: IDA Pro 使用指南": 02-Tools/Static/ida_pro_guide.md
+    - "T09: Radare2 使用指南": 02-Tools/Static/radare2_guide.md
   - 速查手册:
     - "T10: ADB 命令速查": 02-Tools/Cheatsheets/adb_cheatsheet.md
 - 案例研究:
-  - "C01: 反分析技术案例": 03-Case-Studies/case_anti_analysis_techniques.md
-  - "C02: 音乐 App 案例": 03-Case-Studies/case_music_apps.md
-  - "C03: 社交媒体与风控案例": 03-Case-Studies/case_social_media_and_anti_bot.md
-  - "C04: App 加密签名案例": 03-Case-Studies/case_study_app_encryption.md
-  - "C05: 视频 App 与 DRM 案例": 03-Case-Studies/case_video_apps_and_drm.md
-  - "C06: Unity 游戏 (Il2Cpp) 案例": 03-Case-Studies/case_unity_games.md
-  - "C07: Flutter 应用案例": 03-Case-Studies/case_flutter_apps.md
-  - "C08: 恶意软件分析案例": 03-Case-Studies/case_malware_analysis.md
+  - "C01: 反分析技术综合对抗案例": 03-Case-Studies/case_anti_analysis_techniques.md
+  - "C02: 音乐 App 协议分析案例": 03-Case-Studies/case_music_apps.md
+  - "C03: 社交媒体与风控分析案例": 03-Case-Studies/case_social_media_and_anti_bot.md
+  - "C04: 主流 App 加密签名机制案例": 03-Case-Studies/case_study_app_encryption.md
+  - "C05: 视频 App 与 DRM 保护案例": 03-Case-Studies/case_video_apps_and_drm.md
+  - "C06: Unity 游戏 (Il2Cpp) 逆向案例": 03-Case-Studies/case_unity_games.md
+  - "C07: Flutter 应用逆向案例": 03-Case-Studies/case_flutter_apps.md
+  - "C08: 安卓银行木马分析案例": 03-Case-Studies/case_malware_analysis.md
 - 参考资料:
   - 基础知识:
-    - "F01: APK 文件结构": 04-Reference/Foundations/apk_structure.md
+    - "F01: APK 文件结构详解": 04-Reference/Foundations/apk_structure.md
     - "F02: Android 四大组件": 04-Reference/Foundations/android_components.md
-    - "F03: AndroidManifest 解析": 04-Reference/Foundations/android_manifest.md
+    - "F03: AndroidManifest.xml 深度解析": 04-Reference/Foundations/android_manifest.md
     - "F04: Android Studio 调试工具": 04-Reference/Foundations/android_studio_debug_tools.md
     - "F05: DEX 文件格式": 04-Reference/Foundations/dex_format.md
-    - "F06: Smali 语法入门": 04-Reference/Foundations/smali_syntax.md
-    - "F07: SO/ELF 文件格式": 04-Reference/Foundations/so_elf_format.md
-    - "F08: ART 运行时": 04-Reference/Foundations/art_runtime.md
+    - "F06: Smali 语法速查": 04-Reference/Foundations/smali_syntax.md
+    - "F07: SO (ELF) 文件格式": 04-Reference/Foundations/so_elf_format.md
+    - "F08: ART 运行时机制": 04-Reference/Foundations/art_runtime.md
     - "F09: ARM 汇编入门": 04-Reference/Foundations/arm_assembly.md
     - "F10: x86 与 ARM 汇编基础": 04-Reference/Foundations/x86_and_arm_assembly_basics.md
-    - "F11: TOTP 时间动态密码": 04-Reference/Foundations/totp.md
-    - "F12: SELinux 安全机制": 04-Reference/Foundations/selinux.md
+    - "F11: TOTP 时间同步动态密码": 04-Reference/Foundations/totp.md
+    - "F12: SELinux 安全策略": 04-Reference/Foundations/selinux.md
     - "F13: 二进制分析工具链": 04-Reference/Foundations/binary_analysis_toolkit.md
     - "F14: Binder IPC 机制": 04-Reference/Foundations/binder_ipc.md
+    - "F15: Boot Image 与 GKI 架构": 04-Reference/Foundations/boot_image_and_gki.md
+    - "F16: Android 版本安全演进全景 (4.4–15)": 04-Reference/Foundations/android_version_security_evolution.md
   - 进阶主题:
     - "A01: Android 沙箱实现": 04-Reference/Advanced/android_sandbox_implementation.md
     - "A02: AOSP 与系统定制": 04-Reference/Advanced/aosp_and_system_customization.md
     - "A03: AOSP 深度改机": 04-Reference/Advanced/aosp_device_modification.md
     - "A04: 最小化 Android RootFS": 04-Reference/Advanced/minimal_android_rootfs.md
-    - "A05: SO 反调试与混淆": 04-Reference/Advanced/so_anti_debugging_and_obfuscation.md
-    - "A06: SO 运行时仿真": 04-Reference/Advanced/so_runtime_emulation.md
-    - "A07: Magisk 与 LSPosed 原理": 04-Reference/Advanced/magisk_lsposed_internals.md
+    - "A05: SO 反调试与字符串混淆": 04-Reference/Advanced/so_anti_debugging_and_obfuscation.md
+    - "A06: SO 运行时离线仿真": 04-Reference/Advanced/so_runtime_emulation.md
+    - "A07: Magisk 与 LSPosed 内部原理": 04-Reference/Advanced/magisk_lsposed_internals.md
+    - "A08: 花指令与 OLLVM 混淆深度解析": 04-Reference/Advanced/junk_code_and_ollvm_obfuscation.md
   - 工程实践:
-    - "E01: 框架与中间件": 04-Reference/Engineering/frameworks_and_middleware.md
-    - "E02: 消息队列": 04-Reference/Engineering/message_queues.md
-    - "E03: Redis 常用命令": 04-Reference/Engineering/redis.md
-    - "E04: 风控 SDK 编译指南": 04-Reference/Engineering/risk_control_sdk_build_guide.md
+    - "E01: 框架、工具与中间件": 04-Reference/Engineering/frameworks_and_middleware.md
+    - "E02: 消息队列在采集与签名 RPC 中的实战": 04-Reference/Engineering/message_queues.md
+    - "E03: Redis 常用命令备忘录": 04-Reference/Engineering/redis.md
+    - "E04: 风控 SDK 构建指南": 04-Reference/Engineering/risk_control_sdk_build_guide.md
+    - "E10: 群控技术 vs API 逆向路线选型": 04-Reference/Engineering/automation_vs_api_reverse.md
     - 数据分析:
-      - "E05: 数据仓库与处理": 04-Reference/Engineering/Data-Analysis/data_warehousing_and_processing.md
-      - "E06: Apache Flink": 04-Reference/Engineering/Data-Analysis/flink.md
-      - "E07: HBase 数据库": 04-Reference/Engineering/Data-Analysis/hbase.md
-      - "E08: Apache Hive": 04-Reference/Engineering/Data-Analysis/hive.md
-      - "E09: Apache Spark": 04-Reference/Engineering/Data-Analysis/spark.md
-    - "E10: 群控与 API 逆向对比": 04-Reference/Engineering/automation_vs_api_reverse.md
+      - "E05: 数据仓库与计算引擎总览": 04-Reference/Engineering/Data-Analysis/data_warehousing_and_processing.md
+      - "E11: 消息队列集群底层架构深度剖析": 04-Reference/Engineering/Data-Analysis/message_queues.md
+      - "E06: Apache Flink 实时流处理": 04-Reference/Engineering/Data-Analysis/flink.md
+      - "E07: Apache HBase 分布式宽表": 04-Reference/Engineering/Data-Analysis/hbase.md
+      - "E08: Apache Hive 数据仓库": 04-Reference/Engineering/Data-Analysis/hive.md
+      - "E09: Apache Spark 大数据计算": 04-Reference/Engineering/Data-Analysis/spark.md
 - 附录:
-  - "X01: GitHub 开源项目": 05-Appendix/github_projects.md
-  - "X02: 学习资源": 05-Appendix/learning_resources.md
-  - "X03: CTF 练习平台": 05-Appendix/ctf_platforms.md
-  - "X04: 术语表": 05-Appendix/glossary.md
-  - "X05: 配方编号系统": 05-Appendix/numbering.md
+  - "X01: 逆向工程 GitHub 开源项目": 05-Appendix/github_projects.md
+  - "X02: 学习资源汇总": 05-Appendix/learning_resources.md
+  - "X03: CTF 与练习平台": 05-Appendix/ctf_platforms.md
+  - "X04: 术语表 (Glossary)": 05-Appendix/glossary.md
+  - "X05: 配方编号系统 (v2.2)": 05-Appendix/numbering.md

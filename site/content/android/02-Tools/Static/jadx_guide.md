@@ -1,6 +1,7 @@
 ---
 title: "JADX 静态分析与高级反编译指南"
 date: 2026-12-22
+lastmod: 2026-12-24
 type: posts
 tags: ["Android", "静态分析", "JADX", "DEX", "反混淆", "Frida"]
 weight: 5
@@ -228,7 +229,307 @@ jadx.replace.insns { mth: MethodNode, insn ->
 
 ---
 
-## 8. 相关章节
+## 实战演练场：从零构造并静态+动态还原一个混淆签名模块
+
+为了让读者无需下载任何第三方商业 APK 即可在本地完整走通 **“DEX 编译 → `--deobf` 标识符归一化 → `jadx-script` AST 静态字符串脱密 → `F` 键一键生成 Frida Hook 动态抓参”** 的全链路闭环，我们用 30 秒在本地自制一个高度浓缩真实大厂特征（单字母内部类、复杂方法重载、`native` 边界回退、Base64+XOR 编译期字符串加密）的实战靶标。
+
+### Step 0：30 秒本地自制混淆样本 `classes.dex`
+
+创建工作目录并写入如下自包含源码 `com/demo/sec/MiniSignDemo.java`：
+
+```java
+package com.demo.sec;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public class MiniSignDemo {
+
+    // 模拟 StringFog / 自研 ASM 插件注入的字符串解密器：Base64 + XOR 0x5A
+    public static class StrGuard {
+        public static String dec(String cipherB64) {
+            byte[] raw = Base64.getDecoder().decode(cipherB64);
+            for (int i = 0; i < raw.length; i++) {
+                raw[i] = (byte) (raw[i] ^ 0x5A);
+            }
+            return new String(raw, StandardCharsets.UTF_8);
+        }
+    }
+
+    // 模拟 ProGuard/R8 压缩后的单字母内部类 + 同名重载方法 + Native 边界
+    public static class a {
+        // 密文对应明文: "/api/v2/order/checkout"
+        private static final String f1a = StrGuard.dec("dTsqM3UsaHU1KD4/KHU5Mj85MTUvLg==");
+        // 密文对应明文: "X-Mini-Sign"
+        private static final String f2b = StrGuard.dec("AncXMzQzdwkzPTQ=");
+        // 密文对应明文: "sk_prod_9f8e7d6c5b4a"
+        private static final String f3c = StrGuard.dec("KTEFKig1PgVjPGI/bT5sOW84bjs=");
+
+        // 干扰重载 1：简单字符串版（旧版废弃接口）
+        public static String calcSign(String legacyBody) {
+            return "LEGACY_" + Integer.toHexString(legacyBody.hashCode());
+        }
+
+        // 核心重载 2：真实网关签名入口 (byte[], Map, int)
+        public static String calcSign(byte[] payload, Map<String, String> headers, int version) {
+            String apiPath = StrGuard.dec("dTsqM3UsaHU1KD4/KHU5Mj85MTUvLg==");
+            String secret = StrGuard.dec("KTEFKig1PgVjPGI/bT5sOW84bjs=");
+
+            TreeMap<String, String> sorted = new TreeMap<>(headers);
+            StringBuilder canonical = new StringBuilder();
+            canonical.append("v=").append(version).append("&path=").append(apiPath);
+            for (Map.Entry<String, String> entry : sorted.entrySet()) {
+                canonical.append('&').append(entry.getKey()).append('=').append(entry.getValue());
+            }
+            canonical.append("&body=").append(new String(payload, StandardCharsets.UTF_8));
+
+            byte[] data = canonical.toString().getBytes(StandardCharsets.UTF_8);
+            byte[] digest;
+            try {
+                // 优先尝试调用 Native SO 签名，未加载 SO 时自动回退到标准 HmacSHA256
+                digest = nativeSign(data, secret);
+            } catch (UnsatisfiedLinkError e) {
+                digest = fallbackHmac(data, secret);
+            }
+            return StrGuard.dec("AncXMzQzdwkzPTQ=") + ": " + toHex(digest);
+        }
+
+        // Native 签名边界声明（JADX 中定位 JNI 层的典型路标）
+        private static native byte[] nativeSign(byte[] data, String secret);
+
+        private static byte[] fallbackHmac(byte[] data, String secret) {
+            try {
+                Mac mac = Mac.getInstance("HmacSHA256");
+                mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+                return mac.doFinal(data);
+            } catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+
+        private static String toHex(byte[] bytes) {
+            StringBuilder sb = new StringBuilder(bytes.length * 2);
+            for (byte b : bytes) {
+                sb.append(String.format("%02x", b & 0xFF));
+            }
+            return sb.toString();
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Map<String, String> hdrs = new LinkedHashMap<>();
+        hdrs.put("uid", "10086");
+        hdrs.put("ts", "1766534400");
+        byte[] body = "{\"sku\":\"VIP_YEAR\",\"amount\":19900}".getBytes(StandardCharsets.UTF_8);
+
+        String headerLine = a.calcSign(body, hdrs, 2);
+        System.out.println("[MiniSignDemo] Generated -> " + headerLine);
+    }
+}
+```
+
+使用系统自带的 `javac` 与 Android SDK Build-Tools 中的 `d8` 编译器，一键生成标准的 `classes.dex`：
+
+```bash
+mkdir -p ~/jadx_lab/com/demo/sec && cd ~/jadx_lab
+# 将上方代码保存至 com/demo/sec/MiniSignDemo.java 后执行编译：
+javac --release 8 com/demo/sec/MiniSignDemo.java
+
+# 查找本机 Android SDK 中的 d8（若已加入 PATH 可直接调用 d8）
+D8_BIN=$(find "${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools" -name d8 | sort -V | tail -n 1)
+"$D8_BIN" --min-api 26 --output . com/demo/sec/*.class
+
+ls -lh classes.dex
+# 预期输出：-rw-r--r-- 1 user user 3.8K Dec 24 00:10 classes.dex
+```
+
+---
+
+### Step (a)：使用 `--deobf` 加载 `classes.dex` 并观察反混淆映射
+
+现在假设我们手头只有这一个黑盒 `classes.dex`。如果我们直接不带参数打开，按 `Ctrl + Shift + F` 搜索 `"/api/v2/order/checkout"` 或 `"X-Mini-Sign"` 将**一无所获**，且内部类名为极易混淆的单字母 `a`。
+
+先执行带反混淆参数的 CLI 反编译（或在 `jadx-gui classes.dex` 中开启 `Preferences -> Deobfuscation`，设置 `Min length = 3`）：
+
+```bash
+jadx \
+  --deobf \
+  --deobf-min 3 \
+  --deobf-max 64 \
+  --deobf-use-sourcename \
+  -d ./out_step_a \
+  classes.dex
+```
+
+查看生成的目录与符号重命名映射文件 `classes.jobf`：
+
+```text
+out_step_a/
+├── classes.jobf                          # JADX 自动生成的持久化反混淆映射表
+└── sources/com/demo/sec/
+    └── MiniSignDemo.java                 # 内部类 `a` 已被重命名为全局唯一可读别名 `C0000a`
+```
+
+打开 `out_step_a/sources/com/demo/sec/MiniSignDemo.java`，你会看到单字母内部类 `a` 被规范化为 `C0000a`，消除了短名符号冲突；但此时核心常量与 API 路径仍然被 `StrGuard.dec(...)` 包裹。
+
+---
+
+### Step (b)：运行 `jadx-script` 静态还原加密字符串（Before vs. After 对比）
+
+接下来我们在不启动模拟器、不跑任何动态代码的前提下，直接用 `jadx-script` 把所有 `StrGuard.dec("...")` 在反编译 AST 层原地替换为明文常量！
+
+在工作目录创建 `decrypt_mini_sign.jadx.kts`：
+
+```kotlin
+import jadx.core.dex.instructions.ConstStringNode
+import jadx.core.dex.instructions.InvokeNode
+import jadx.core.dex.nodes.MethodNode
+import java.nio.charset.StandardCharsets
+import java.util.Base64
+
+val jadx = getJadxInstance()
+
+fun decodeXor5A(cipherB64: String): String {
+    val raw = Base64.getDecoder().decode(cipherB64)
+    for (i in raw.indices) {
+        raw[i] = (raw[i].toInt() xor 0x5A).toByte()
+    }
+    return String(raw, StandardCharsets.UTF_8)
+}
+
+jadx.replace.insns { mth: MethodNode, insn ->
+    if (insn is InvokeNode &&
+        insn.callMth.declClass.fullName == "com.demo.sec.MiniSignDemo\$StrGuard" &&
+        insn.callMth.name == "dec" &&
+        insn.argsCount == 1
+    ) {
+        val argInsn = insn.getArg(0).assignInsn
+        if (argInsn is ConstStringNode) {
+            return@insns try {
+                val plain = decodeXor5A(argInsn.string)
+                log.info { "[MiniSign-Decrypted] ${mth.name}: ${argInsn.string} -> \"$plain\"" }
+                ConstStringNode(plain)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+    null
+}
+```
+
+通过 CLI 挂载脚本重新导出（或在 `jadx-gui` 左侧树右键 `Scripts -> Add scripts` 载入 `decrypt_mini_sign.jadx.kts` 后点击顶部 **Run**）：
+
+```bash
+jadx --deobf --deobf-min 3 -d ./out_step_b decrypt_mini_sign.jadx.kts classes.dex
+```
+
+终端会立刻打印出每一处被静态折叠的密文日志，对比 `out_step_a`（还原前）与 `out_step_b`（还原后）的反编译伪代码差异一目了然：
+
+```java
+// ==================== 【还原前 Before：out_step_a】 ====================
+public static class C0000a {
+    private static final String f1a = StrGuard.dec("dTsqM3UsaHU1KD4/KHU5Mj85MTUvLg==");
+    private static final String f2b = StrGuard.dec("AncXMzQzdwkzPTQ=");
+    private static final String f3c = StrGuard.dec("KTEFKig1PgVjPGI/bT5sOW84bjs=");
+
+    public static String calcSign(byte[] payload, Map<String, String> headers, int version) {
+        String apiPath = StrGuard.dec("dTsqM3UsaHU1KD4/KHU5Mj85MTUvLg==");
+        String secret = StrGuard.dec("KTEFKig1PgVjPGI/bT5sOW84bjs=");
+        // ... 中间拼接逻辑 ...
+        return StrGuard.dec("AncXMzQzdwkzPTQ=") + ": " + toHex(digest);
+    }
+}
+
+// ==================== 【还原后 After：out_step_b】 =====================
+public static class C0000a {
+    private static final String f1a = "/api/v2/order/checkout";
+    private static final String f2b = "X-Mini-Sign";
+    private static final String f3c = "sk_prod_9f8e7d6c5b4a";
+
+    public static String calcSign(byte[] payload, Map<String, String> headers, int version) {
+        String apiPath = "/api/v2/order/checkout";
+        String secret = "sk_prod_9f8e7d6c5b4a";
+        // ... 中间拼接逻辑 ...
+        return "X-Mini-Sign: " + toHex(digest);
+    }
+}
+```
+
+> **效果立竿见影**：不仅是方法体内的局部变量，连 `<clinit>` 静态字段初始化以及字符串常量折叠（`"X-Mini-Sign" + ": "` 直接被 JADX 二次折叠为 `"X-Mini-Sign: "`）都在一次反编译 Pass 中自动完成！此时按 `Ctrl + Shift + F` 搜索 `checkout` 或 `X-Mini-Sign` 可秒级命中核心签名类。
+
+---
+
+### Step (c)：按 `F` 键一键生成精准重载 Frida Hook 并验证动态输出
+
+在 `jadx-gui` 中把光标停留在第二个重载方法 `calcSign(byte[] payload, Map<String, String> headers, int version)` 上，按下键盘 **`F`** 键。注意 JADX 会自动使用**底层原始字节码类名 `com.demo.sec.MiniSignDemo$a`**（而非仅供视觉阅读的反混淆别名 `C0000a`！）以及精准的 JNI 数组描述符 `'[B'` 生成骨架。
+
+我们将剪贴板中的代码保存为 `hook_minisign.js`，并补上两行 `byte[]` 转 UTF-8 字符串与 `Map` 打印逻辑：
+
+```javascript
+// hook_minisign.js —— 由 JADX `F` 键骨架扩展
+Java.perform(function () {
+    const JString = Java.use("java.lang.String");
+    let a = Java.use("com.demo.sec.MiniSignDemo$a");
+
+    a["calcSign"].overload('[B', 'java.util.Map', 'int').implementation = function (bArr, map, i) {
+        const bodyUtf8 = JString.$new(bArr, "UTF-8");
+        console.log("\n[+] Hit MiniSignDemo$a.calcSign([B, Map, int)!");
+        console.log(`    version : ${i}`);
+        console.log(`    headers : ${map.toString()}`);
+        console.log(`    payload : ${bodyUtf8}`);
+
+        let result = this["calcSign"](bArr, map, i);
+        console.log(`    result  => ${result}`);
+        return result;
+    };
+});
+```
+
+无需打包 APK！只要连接任意一台开启了 `frida-server` 的 Android 设备或模拟器，直接通过系统自带的 `app_process` 即可挂载并执行这个 `classes.dex`：
+
+```bash
+# 1. 推送自制 classes.dex 到设备临时目录
+adb push classes.dex /data/local/tmp/
+
+# 2. 使用 Frida Spawn 模式拉起 app_process 运行 MiniSignDemo 并注入脚本
+frida -U -f /system/bin/app_process64 -l hook_minisign.js --no-pause \
+  -- -- /data/local/tmp com.demo.sec.MiniSignDemo
+# （也可在 adb shell 中设置 CLASSPATH=/data/local/tmp/classes.dex 循环运行并通过 frida -U -n app_process64 附加）
+```
+
+预期终端输出验证如下：
+
+```text
+[+] Hit MiniSignDemo$a.calcSign([B, Map, int)!
+    version : 2
+    headers : {uid=10086, ts=1766534400}
+    payload : {"sku":"VIP_YEAR","amount":19900}
+    result  => X-Mini-Sign: 02b635d0982bcdf4b02be3d94985a757affdacd5f1564be6ca178277845165f2
+
+[MiniSignDemo] Generated -> X-Mini-Sign: 02b635d0982bcdf4b02be3d94985a757affdacd5f1564be6ca178277845165f2
+```
+
+---
+
+### 读者自检清单 (Verification Checklist)
+
+完成上述演练后，请对照以下清单确认你已彻底掌握 JADX 的核心武库：
+
+- [ ] **编译与加载闭环**：成功使用 `javac` + `d8` 生成 `classes.dex`，并在 `jadx-gui` 中将其另存为 `.jadx` 工程文件。
+- [ ] **反混淆符号区分**：开启 `--deobf --deobf-min 3` 后，确认单字母类 `a` 在伪代码中显示为可读别名（如 `C0000a`），同时理解其底层真实 JVM 类名仍为 `com.demo.sec.MiniSignDemo$a`。
+- [ ] **AST 静态脱密**：成功运行 `decrypt_mini_sign.jadx.kts`，能在全局文本搜索（`Ctrl + Shift + F`）中直接搜到 `"/api/v2/order/checkout"` 与密钥 `"sk_prod_9f8e7d6c5b4a"`。
+- [ ] **重载签名零失误**：使用 `F` 键在两个同名 `calcSign` 方法上分别生成 Frida 代码，观察 `overload('java.lang.String')` 与 `overload('[B', 'java.util.Map', 'int')` 的参数描述符差异。
+- [ ] **Native 边界识别**：在反编译代码中定位到 `private static native byte[] nativeSign(byte[], String)`，理解真实 App 中遇到此类声明时为何需要紧接着检索 `System.loadLibrary` 并移交 IDA/Ghidra 分析。
+
+---
+
+## 相关章节
 
 > **💡 思路一句话**：静态看全局结构（JADX 搜索定位 + 交叉引用），动态看运行时数据（`F` 键一键生成 Frida Hook 或开启 Smali 断点），Native 边界移交 IDA/Ghidra —— 这是 Android 逆向最高效的黄金三角。
 

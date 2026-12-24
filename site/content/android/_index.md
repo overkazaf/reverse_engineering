@@ -1,18 +1,21 @@
 ---
 title: "Android 逆向工程 Cookbook"
 date: 2025-07-29
-lastmod: 2026-12-23
+lastmod: 2026-12-24
 tags: ["OLLVM", "加密分析", "Hook", "DEX", "IDA Pro", "反混淆", "eBPF", "KernelSU"]
 weight: 1
 ---
 
 # Android 逆向工程 Cookbook
 
-欢迎来到 **Android RE Cookbook** —— 一本实战导向的 Android 逆向工程实用手册（共收录 **107 篇** 系统化配方与专题文档）。
+欢迎来到 **Android RE Cookbook** —— 一本实战导向的 Android 逆向工程实用手册（共收录 **107 篇** 系统化配方与专题文档 · **最后更新：2026-12-24 UTC+8**）。
 
-本 Cookbook 采用**场景驱动**的组织方式，帮助你快速找到解决特定问题的方法，而非传统的知识点罗列。
+本 Cookbook 采用**场景驱动 + 动手演练场**的组织方式，帮助你快速找到解决特定问题的方法并立即在本地复现验证。
 
-> **🆕 Carbon (v2.1) 更新摘要**：新增三大前沿与核心盲区专章 —— `T15` [JADX 静态分析与高级反编译指南](./02-tools/static/jadx_guide/)、`R41` [AI/LLM 辅助逆向与反混淆对抗实战](./01-recipes/analysis/llm_assisted_deobfuscation/)（配套四关挑战靶场）、`R42` [Play Integrity 与 TEE 硬件密钥证明深度对抗](./01-recipes/anti-detection/play_integrity_and_key_attestation/)；实战化重构 [环境配置 (Android 14/15 APEX 证书挂载)](./00-quick-start/setup/)、[关于本书](./00-quick-start/intro/)、[JA3 指纹 (`curl_cffi`/uTLS)](./01-recipes/network/ja3_fingerprinting/) 与 [消息队列 (签名 RPC 削峰)](./04-reference/engineering/message_queues/) 4 篇章节；完成全书 **107 篇** [`numbering` v2.1 编号索引](./05-appendix/numbering/)（补齐 `Native` 分类与 9 篇遗漏文档）及全站零断链核验。
+> **🆕 Carbon (v2.1–v2.2) 最新更新（2026-12-24 UTC+8）**：
+> - **新增三大核心专章**：`T15` [JADX 静态分析与高级反编译指南](./02-tools/static/jadx_guide/)、`R41` [AI/LLM 辅助逆向与反混淆对抗实战](./01-recipes/analysis/llm_assisted_deobfuscation/)（配套四关挑战靶场）、`R42` [Play Integrity 与 TEE 硬件密钥证明深度对抗](./01-recipes/anti-detection/play_integrity_and_key_attestation/)。
+> - **新增 6 大端到端「实战演练场 (Hands-on Labs)」**：为 JADX（30 秒本地构建混淆 DEX + `jadx-script` 静态解密 + Frida `app_process64` 联调）、LLM 反混淆（Z3 证明不透明谓词 + ASLR `setarch -R` 动态基址排雷）、Key Attestation（Frida 触发证明 + 纯 Python ASN.1 TLV 解码器）、[JNI 开发](./01-recipes/native/jni_development/)（`playground/` 双工程与 `ArtMethod` 直接注册实测）、[App 混合加密案例](./03-case-studies/case_study_app_encryption/)（RSA-OAEP + AES-GCM + HMAC 防重放本地网关沙箱）、[JA4+ 指纹](./01-recipes/network/ja4_fingerprinting/)（零依赖本地 TLS 握手探针）注入完整可运行实验。
+> - **离线 PDF 全量重制与零断链核验**：重新生成全量 **108 章节新版 PDF (v2.2)**，完成 [环境配置](./00-quick-start/setup/)、[关于本书](./00-quick-start/intro/)、[JA3 指纹](./01-recipes/network/ja3_fingerprinting/)、[消息队列](./04-reference/engineering/message_queues/) 深度重构与 [`numbering` v2.2 编号体系](./05-appendix/numbering/) 全站零断链核验。
 
 ---
 

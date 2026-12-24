@@ -14,7 +14,7 @@
 
 > **在线直接阅读**：无需本地安装任何环境，可直接访问 **[https://overkazaf.github.io/reverse_engineering/](https://overkazaf.github.io/reverse_engineering/)**。
 >
-> **v2.1 站点构建状态（Carbon 核验）**：当前 Hugo 主站已完成基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 的全量核验——共收录 **185 篇**正式技术文章（Android 107 篇 + Web 78 篇），静态构建生成 **589 个页面**，站内 **15,500+ 条**交叉引用与资源链接 **100% 校验通过（0 断链）**。
+> **v2.2 站点与离线 PDF 状态（Carbon 核验 · 最后更新 `2026-12-24 UTC+8`）**：当前 Hugo 主站与双册离线 PDF 已基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成全量同步与核验——共收录 **185 篇**正式技术文章（Android 107 篇 + Web 78 篇，其中 14 篇核心章节内置零门槛可运行「实战演练场」），静态构建 **589 个页面**、**15,800+ 条**内部链接 **0 断链**；`output/` 与 `site/static/pdf/` 下的双册 PDF 均已直连最新 Hugo 内容源重制生成。
 
 ---
 

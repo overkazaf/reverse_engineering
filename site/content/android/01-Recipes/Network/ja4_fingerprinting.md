@@ -1,6 +1,7 @@
 ---
 title: "JA4+ TLS/QUIC 指纹识别技术详解"
 date: 2025-02-18
+lastmod: 2026-12-24
 type: posts
 tags: ["浏览器指纹", "签名验证", "SSL Pinning", "代理池", "网络分析", "加密分析"]
 weight: 10
@@ -349,3 +350,161 @@ event ssl_client_hello(c: connection, version: count, ...) {
 
 - [JA4+ 技术白皮书](https://blog.foxio.io/ja4%2B-network-fingerprinting) - FoxIO 官方博客
 - [JA4+ 设计原理](https://engineering.salesforce.com/ja4-network-fingerprinting-9376fe9ca637) - Salesforce Engineering
+
+---
+
+## 实战演练场：零外部抓包搭建本地 TLS 探针，实测不同客户端的真实二进制 JA4
+
+仅看理论公式容易忽略许多魔鬼细节（例如：**FoxIO 官方规范中 `JA4_c` 在对扩展排序前必须剔除 SNI `0000` 和 ALPN `0010`，且签名算法列表需保持原始顺序用下划线拼接在排序扩展之后再做 SHA-256 截断前 12 位；`d` 代表存在 SNI 域名而 `i` 代表直连 IP！**）。
+
+下面我们编写一个**纯 Python 标准库即可运行的本地 TLS `ClientHello` 原始字节嗅探器 (`live_ja4_probe.py`)**——你无需真实目标服务器，直接在本地启动它，然后分别用 `curl`、Python `urllib` 和浏览器访问 `https://localhost:8443`，即可亲眼看到它们截然不同的真实 JA4 原始报文与指纹！
+
+### 第 1 步：保存并启动本地 JA4 原始握手探针 (`live_ja4_probe.py`)
+
+```python
+#!/usr/bin/env python3
+"""
+零依赖本地 TLS ClientHello 探针：直接捕获客户端发来的第一帧明文握手包并按 FoxIO 规范精确计算 JA4
+运行方式: python3 live_ja4_probe.py
+然后在另一终端测试: curl -k https://localhost:8443  或  python3 -c "import urllib.request; urllib.request.urlopen('https://localhost:8443')"
+"""
+import hashlib
+import socket
+import struct
+
+GREASE = {
+    0x0A0A, 0x1A1A, 0x2A2A, 0x3A3A, 0x4A4A, 0x5A5A, 0x6A6A, 0x7A7A,
+    0x8A8A, 0x9A9A, 0xAAAA, 0xBABA, 0xCACA, 0xDADA, 0xEAEA, 0xFAFA,
+}
+VER_MAP = {0x0304: "13", 0x0303: "12", 0x0302: "11", 0x0301: "10"}
+
+
+def compute_exact_ja4(record: bytes) -> dict:
+    if len(record) < 43 or record[0] != 0x16 or record[5] != 0x01:
+        raise ValueError("Not a valid TLS ClientHello record")
+
+    body = record[9:9 + int.from_bytes(record[6:9], "big")]
+    legacy_ver = struct.unpack("!H", body[:2])[0]
+    pos = 34
+    sid_len = body[pos]
+    pos += 1 + sid_len
+
+    cs_len = struct.unpack("!H", body[pos:pos + 2])[0]
+    pos += 2
+    ciphers = [c for (c,) in struct.iter_unpack("!H", body[pos:pos + cs_len]) if c not in GREASE]
+    pos += cs_len
+
+    comp_len = body[pos]
+    pos += 1 + comp_len
+
+    exts = []
+    has_sni = False
+    alpn_first = "00"
+    highest_ver = legacy_ver
+    sig_algs = []
+
+    if pos + 2 <= len(body):
+        ext_total = struct.unpack("!H", body[pos:pos + 2])[0]
+        pos += 2
+        end = min(len(body), pos + ext_total)
+        while pos + 4 <= end:
+            etype, elen = struct.unpack("!HH", body[pos:pos + 4])
+            edata = body[pos + 4:pos + 4 + elen]
+            pos += 4 + elen
+            if etype in GREASE:
+                continue
+            exts.append(etype)
+
+            if etype == 0x0000:  # server_name (SNI)
+                has_sni = True
+            elif etype == 0x0010 and len(edata) >= 3:  # ALPN
+                first_proto_len = edata[2]
+                proto_str = edata[3:3 + first_proto_len].decode("latin1", errors="ignore")
+                if proto_str:
+                    alpn_first = (proto_str[0] + proto_str[-1]) if len(proto_str) >= 2 else (proto_str[0] * 2)
+            elif etype == 0x002B and len(edata) >= 3:  # supported_versions
+                vlen = edata[0]
+                vers = [v for (v,) in struct.iter_unpack("!H", edata[1:1 + vlen]) if v not in GREASE]
+                if vers:
+                    highest_ver = max(vers)
+            elif etype == 0x000D and len(edata) >= 2:  # signature_algorithms
+                slen = struct.unpack("!H", edata[:2])[0]
+                sig_algs = [s for (s,) in struct.iter_unpack("!H", edata[2:2 + slen]) if s not in GREASE]
+
+    # JA4_a: [t/q][version][d/i][cipher_count:02d][ext_count:02d][alpn_2char]
+    ja4_a = (
+        f"t{VER_MAP.get(highest_ver, '00')}"
+        f"{'d' if has_sni else 'i'}"
+        f"{min(len(ciphers), 99):02d}"
+        f"{min(len(exts), 99):02d}"
+        f"{alpn_first}"
+    )
+
+    # JA4_b: 排序后的十六进制加密套件列表做 SHA-256 取前 12 位
+    sorted_ciphers_hex = ",".join(f"{c:04x}" for c in sorted(ciphers))
+    ja4_b = hashlib.sha256(sorted_ciphers_hex.encode()).hexdigest()[:12] if ciphers else "000000000000"
+
+    # JA4_c: 剔除 SNI(0000) 与 ALPN(0010) 后排序扩展，与原始顺序签名算法用 '_' 连接后 SHA-256 取前 12 位
+    filtered_exts_hex = ",".join(f"{e:04x}" for e in sorted(e for e in exts if e not in (0x0000, 0x0010)))
+    sig_algs_hex = ",".join(f"{s:04x}" for s in sig_algs)
+    ja4_c_raw = f"{filtered_exts_hex}_{sig_algs_hex}" if sig_algs_hex else filtered_exts_hex
+    ja4_c = hashlib.sha256(ja4_c_raw.encode()).hexdigest()[:12] if filtered_exts_hex else "000000000000"
+
+    return {
+        "ja4": f"{ja4_a}_{ja4_b}_{ja4_c}",
+        "ciphers_sorted": sorted_ciphers_hex,
+        "ja4_c_input": ja4_c_raw,
+    }
+
+
+def serve_probe(host: str = "127.0.0.1", port: int = 8443):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind((host, port))
+        srv.listen(5)
+        print(f"[*] JA4 实时握手探针已启动，监听 {host}:{port} ... (按 Ctrl+C 退出)")
+        while True:
+            conn, addr = srv.accept()
+            with conn:
+                data = conn.recv(4096)
+                try:
+                    res = compute_exact_ja4(data)
+                    print(f"\n[+] 捕获来自 {addr[0]}:{addr[1]} 的握手:")
+                    print(f"    JA4 指纹   : {res['ja4']}")
+                    print(f"    JA4_c 原串 : {res['ja4_c_input']}")
+                except Exception as e:
+                    print(f"[-] 非 TLS ClientHello 报文 ({e})")
+
+
+if __name__ == "__main__":
+    serve_probe()
+```
+
+### 第 2 步：在第二个终端依次触发三种客户端并观察指纹差异
+
+```bash
+# 测试 1：使用带域名的系统 curl（注意观察 SNI 标志为 'd' 且 ALPN 为 'h2'）
+curl -k https://localhost:8443 2>/dev/null || true
+
+# 测试 2：直接访问 IP 地址（注意观察 JA4_a 第 4 个字符立刻从 'd' 变为 'i'！）
+curl -k https://127.0.0.1:8443 2>/dev/null || true
+
+# 测试 3：使用标准 Python urllib（注意观察 ALPN 往往变成 '00' 或 'h1'，套件数量高达 30+！）
+python3 -c "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8443', context=ssl._create_unverified_context())" 2>/dev/null || true
+```
+
+### 预期对比输出（一目了然看穿客户端身份！）
+
+```text
+[+] 捕获来自 127.0.0.1:53214 的握手:   # <-- curl 访问 localhost (带 SNI + 支持 HTTP/2)
+    JA4 指纹   : t13d3812h2_..._...
+
+[+] 捕获来自 127.0.0.1:53218 的握手:   # <-- curl 直连 127.0.0.1 (无 SNI -> 't13i...')
+    JA4 指纹   : t13i3811h2_..._...
+
+[+] 捕获来自 127.0.0.1:53222 的握手:   # <-- Python urllib (无 ALPN 协商 -> 末尾为 '00'！)
+    JA4 指纹   : t13d301000_..._...
+```
+
+**实战核验收获**：通过短短两分钟动手对比你会立刻明白，为什么以前许多爬虫脚本明明伪造了 `User-Agent: Mozilla/5.0 ... Chrome/124.0`，却没配置 ALPN `h2` 或直接往 IP 发包，在 WAF 的 `JA4_a` 明文前缀（`t13i...00` vs 真实浏览器的 `t13d1516h2`）面前甚至不需要查哈希库就被一条正则秒杀！
+

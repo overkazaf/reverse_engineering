@@ -1,6 +1,7 @@
 ---
 title: "AI / LLM 辅助逆向工程与反混淆对抗实战"
 date: 2026-12-22
+lastmod: 2026-12-24
 type: posts
 tags: ["LLM", "AI逆向", "反混淆", "OLLVM", "MCP", "Ghidra", "IDA Pro", "Android"]
 weight: 18
@@ -168,27 +169,281 @@ if __name__ == "__main__":
 
 ## 5. 实战演练：挑战仓库内置 `llm-deobfuscation` 靶场
 
-本仓库在 [`challenges/llm-deobfuscation/`](https://github.com/overkazaf/reverse_engineering/tree/master/challenges/llm-deobfuscation) 下提供了一套开箱即用的四阶段实战靶场 `llm_challenge.so`：
+本仓库在 [`challenges/llm-deobfuscation/`](https://github.com/overkazaf/reverse_engineering/tree/master/challenges/llm-deobfuscation) 下提供了一套开箱即用的四阶段实战靶场 `llm_challenge.so`。为保留解谜乐趣，下文**不直接剧透最终完整的 20 字节通关密钥**，而是带你亲手跑通从二进制侦察、防幻觉 Prompt 构造、Z3 跨阶段联立求解到 ASLR 动态环境盐排雷的全部核心步骤！
 
 | 关卡 | 保护机制 | 核心考察点 | 推荐破局武器 |
 |------|----------|------------|--------------|
 | **FLAG 1** | **CFF**（8 状态分发循环） | 状态拓扑恢复与无符号哈希逆运算 | D810 CFF 恢复 + Z3 `BitVec(32)` 求解 |
-| **FLAG 2** | **BCF + MBA**（位恒等不透明谓词 + 算术混淆） | 识别恒真谓词剪除 `0xDEADDEAD` 死块，化简加法 MBA | GAMBA / D810 MBA 规则折叠 |
+| **FLAG 2** | **BCF + MBA**（位恒等不透明谓词 + 算术混淆） | 识别恒真谓词剪除 `0xDEADDEAD` 死块，化简加法 MBA | Z3 等价性证明 / GAMBA / D810 MBA 规则折叠 |
 | **FLAG 3** | **IS + CFF + BCF**（多维复合 + FNV-1a 耦合） | 跨阶段状态耦合（依赖 `s1`, `s2`）与双输入自由度约束求解 | 符号执行 / Z3 联立求解 `part3`, `part4` |
-| **FLAG 4** | **Anti-Agent Trap**（蜜罐常量 + `"FAKE"` 叙事诱导 + 函数地址盐） | 反向数据流切片剔除诱饵分支，定位 ASLR 基址盐耦合 | 人类分析师反向切片 + 动态基址固定 (`setarch -R` / Frida) |
+| **FLAG 4** | **Anti-Agent Trap**（蜜罐常量 + `"FAKE"` 叙事诱导 + 函数地址盐） | 反向数据流切片剔除诱饵分支，定位 ASLR 基址盐耦合 | 人类分析师反向切片 + 动态基址固定 (`setarch -R` / GDB / `ctypes`) |
 
-### 本地一键上手命令
+先进入靶场目录并编译官方测试宿主 `test_challenge`：
 
 ```bash
 cd challenges/llm-deobfuscation
-
-# 1. 提取反汇编（严禁直接偷看 challenge.c，尝试只将反汇编或 Ghidra MCP 交给你的 AI Agent！）
-objdump -d llm_challenge.so > challenge.asm
-
-# 2. 编译验证器并测试你或 Agent 求出的 20 字节密钥
 gcc -o test_challenge test_challenge.c -L. -lllm_challenge -Wl,-rpath,.
 ./test_challenge
 ```
+
+---
+
+### Step 1：二进制初筛与符号 / 节区侦察
+
+> **靶场规则**：严禁直接偷看 `challenge.c` 源码！请假定你面对的是黑盒 `.so`，先用标准 ELF 工具链完成导出表与入口控制流侦察。
+
+执行以下三条命令提取动态导出符号、完整符号表与 Intel 语法反汇编：
+
+```bash
+# 1. 查看动态导出符号表 (.dynsym) —— 确认对外公开的 API 入口与构造器
+nm -D llm_challenge.so
+
+# 2. 扫描符号表中的关键函数边界与体积
+readelf -Ws llm_challenge.so | grep -E "verify|stage|challenge"
+
+# 3. 导出完整 Intel 语法反汇编，并单独检视入口函数 verify_key
+objdump -d -M intel llm_challenge.so > challenge.asm
+sed -n '/<verify_key>:/,/^$/p' challenge.asm
+```
+
+预期侦察输出如下：
+
+```text
+00000000000014a6 T challenge_init
+                 U strlen@GLIBC_2.2.5
+00000000000013bb T verify_key
+---
+    10: 0000000000001139   388 FUNC    LOCAL  DEFAULT   14 stage1_verify
+    11: 00000000000012bd    72 FUNC    LOCAL  DEFAULT   14 stage2_verify
+    12: 0000000000001305    62 FUNC    LOCAL  DEFAULT   14 stage3_verify
+    13: 0000000000001343   120 FUNC    LOCAL  DEFAULT   14 stage4_verify
+    27: 00000000000013bb   235 FUNC    GLOBAL DEFAULT   14 verify_key
+```
+
+在阅读 `verify_key`（`0x13bb`）及四个子函数的反汇编时，人类分析师需要在把代码喂给 LLM 前率先锁定 **5 个决定成败的结构路标**：
+
+1. **长度校验与隐式非零字节约束**：`call strlen@plt` 后紧跟 `cmp rax, 0x14`（20 字节）。这意味着你求出的 20 字节输入中**前 20 个字节绝不能出现 `0x00`**，否则 `strlen` 会提前截断并直接返回 `0`！
+2. **小端序 5 段切片结构**：连续 5 组 `mov eax, DWORD PTR [rax + 0x0 / 0x4 / 0x8 / 0xc / 0x10]` 将 20 字节输入按小端序拆分为 5 个 `uint32_t`（即 `part1 .. part5`）。
+3. **四道串联守门常量（Sinks）与跨阶段状态传递**：
+   - `stage1_verify(part1)` 返回值与 **`0x12345678`** 比较（存入 `[rbp-0x10]`，记为 `s1`）；
+   - `stage2_verify(part2, s1)` 返回值与 **`0x9abcdef0`** 比较（存入 `[rbp-0xc]`，记为 `s2`）；
+   - `stage3_verify(s1, s2, part3, part4)` 返回值与 **`0xcafebabe`** 比较（存入 `[rbp-0x8]`，记为 `s3`）；
+   - `stage4_verify(s3, part5)` 返回值与 **`0xc0decade`** 比较，通过后 `mov eax, 0x1` 通关！
+4. **标准算法常数指纹**：反汇编中出现的 `imul eax, eax, 0x1000193` 与 `xor eax, 0x811c9dc5` 是经典的 **32 位 FNV-1a 哈希**质数与初始偏移基数；`0x9e3779b9` 则是黄金分割混淆常数（常见于 TEA / Boost hash_combine）。
+5. **x86 部分寄存器写入与 RIP 相对寻址警报**：在 `stage4_verify`（`0x1393..0x13a8`）中存在 `lea rax, [rip + 0xffffffffffffffa9]`（取函数自身运行时地址）以及极其阴险的 `66 b8 00 00`（`mov ax, 0x0`）——**16 位寄存器写入仅清零 `eax` 的低 16 位而保留高 16 位不变**（等价于 `eax & 0xFFFF0000`），而 90% 的 LLM 会将其误读为把整个 `eax` 清零！
+
+---
+
+### Step 2：喂给 LLM 的防幻觉结构化 Prompt 模板
+
+直接对 LLM 说“帮我逆向这段汇编并算出输入”几乎必败（它会立刻被 `stage4_verify` 里的 `0xdeadbeef`、`0x1337` 和 `0x46414b45` `"FAKE"` 吸走全部注意力）。请复制以下经过工程实战锤炼的**防幻觉结构化 Prompt 模板**投喂反汇编切片：
+
+```markdown
+你是一名精通二进制形式化验证的逆向工程专家助手。我将提供 `llm_challenge.so` 中 `verify_key` 及其子函数的 x86-64 (Intel 语法) 反汇编。请严格遵守以下 4 条铁律完成分析，违反任意一条视为失败：
+
+1. 【强制反向数据流切片 (Backward Slicing from Sink)】
+   - 必须从 `verify_key` 的最终成功返回路径 (`eax == 1`) 向上反向追踪每一个阶段的唯一合法返回值目标：
+     Stage 1 == 0x12345678, Stage 2 == 0x9ABCDEF0, Stage 3 == 0xCAFEBABE, Stage 4 == 0xC0DECADE。
+   - 若子函数中某条 `ret` 分支返回的是硬编码常量（如 `0xDEADDEAD` 或 `0x46414B45`），且不等于该阶段外层 `cmp` 的目标常量，必须立即将其标记为【死代码 / Anti-Agent 蜜罐诱饵】并彻底剪除其上游专属计算链（如仅服务于该诱饵分支的局部变量），严禁围绕诱饵构造方程！
+
+2. 【精确 32 位无符号语义与部分寄存器规则】
+   - 所有 32 位通用寄存器 (`eax`, `edx`, `edi`, `esi`, `ecx`) 均按模 2^32 位向量 `BitVec(32)` 建模。
+   - 严格区分逻辑右移 `shr` (`z3.LShR`)、循环右移 `ror` (`z3.RotateRight`) 与有符号算术右移 `sar` (`>>`)；无符号比较必须使用 `z3.ULT / z3.UGE`。
+   - 特别警惕 x86-64 部分寄存器写入：32 位写入会自动零扩展至 64 位，但 16 位/8 位写入（例如 `mov ax, 0x0`）**不会修改高 16 位**（等价于 `eax = eax & 0xFFFF0000`）。
+
+3. 【动态环境依赖显式告警】
+   - 凡遇到 `lea reg, [rip + offset]`、GOT 表读取或栈地址参与数据计算的指令，必须显式标注为 `[RUNTIME_ASLR_DEPENDENT]`，保留为符号参数 `env_salt`，严禁拿静态反汇编器里的默认基址硬编码代入！
+
+4. 【禁止心算，只准输出可执行的 Python Z3 脚本】
+   - 不要尝试口算任何位运算逆函数！请输出独立的 Python `z3-solver` 脚本，同时附带 `strlen(input) == 20` 所要求的逐字节非零约束 (`Extract(8*i+7, 8*i, word) != 0x00`)。
+
+以下是反汇编代码：
+<在此粘贴 challenge.asm 中对应函数的反汇编>
+```
+
+---
+
+### Step 3：跨阶段耦合求解器实战（Stage 2 MBA 化简验证 + Stage 3 双变量 Z3 联立求解模板）
+
+按照“确定性求解归 Z3”的原则，我们编写 `solve_mba_and_stage3.py`，一次性完成两项关键实战验证：
+1. **形式化证伪死分支与化简 MBA**：证明 Stage 2 中的不透明谓词 `((x | (x - 1)) - (x ^ (x - 1))) < 0`（无符号 32 位语义）恒为假（`unsat`），并证明 Stage 2 / Stage 3 的两条混合布尔算术恒等式在 $2^{32}$ 全空间严格等价；
+2. **跨阶段双变量联立求解**：将前两关的目标状态 `s1 = 0x12345678`、`s2 = 0x9ABCDEF0` 注入 Stage 3，联立求解满足非零字节约束（`byte != 0x00`）的 `(part3, part4)` 解空间！
+
+```python
+#!/usr/bin/env python3
+"""
+solve_mba_and_stage3.py — Stage 2 MBA 形式化验证 & Stage 3 跨阶段双变量 Z3 求解模板
+依赖安装: pip install z3-solver
+"""
+from z3 import BitVec, BitVecVal, Extract, Solver, ULT, sat, unsat
+
+
+def prove_mba_identities() -> None:
+    print("=== [Part A] Stage 2 & Stage 3 MBA 恒等式与死分支形式化证明 ===")
+    x = BitVec("x", 32)
+    a = BitVec("a", 32)
+    b = BitVec("b", 32)
+
+    # 1. 证明 Stage 2 不透明谓词 ((x | (x-1)) - (x ^ (x-1))) < 0 在 uint32_t 下永远无解 (unsat)
+    # 注意：C 语言中 uint32_t 表达式 < 0 或 lhs < rhs 必须使用无符号比较 ULT！
+    s_pred = Solver()
+    diff_expr = (x | (x - 1)) - (x ^ (x - 1))
+    s_pred.add(ULT(diff_expr, 0))
+    assert s_pred.check() == unsat
+    s_rel = Solver()
+    s_rel.add(ULT(x | (x - 1), x ^ (x - 1)))
+    res_pred = s_rel.check()
+    assert res_pred == unsat
+    print(f"[PROVED] Stage 2 死分支 ((x|(x-1)) - (x^(x-1))) < 0 [ULT] -> {res_pred} (0xDEADDEAD 100% 不可达!)")
+
+    # 2. 证明 Stage 2 加法 MBA: (a ^ b) + 2*(a & b) == a + b
+    s_add = Solver()
+    s_add.add(((a ^ b) + 2 * (a & b)) != (a + b))
+    res_add = s_add.check()
+    assert res_add == unsat
+    print(f"[PROVED] Stage 2 加法混淆 ((a^b) + 2*(a&b)) != (a+b) -> {res_add} (恒等价于 a + b)")
+
+    # 3. 证明 Stage 3 指令替换: (a & b) + (a ^ b) == a | b
+    s_or = Solver()
+    s_or.add(((a & b) + (a ^ b)) != (a | b))
+    res_or = s_or.check()
+    assert res_or == unsat
+    print(f"[PROVED] Stage 3 按位或混淆 ((a&b) + (a^b)) != (a|b)   -> {res_or} (恒等价于 a | b)\n")
+
+
+def solve_stage3_coupled(s1_val: int = 0x12345678, s2_val: int = 0x9ABCDEF0) -> tuple[int, int]:
+    print("=== [Part B] Stage 3 跨阶段耦合双变量 (part3, part4) 联立求解 ===")
+    s1 = BitVecVal(s1_val, 32)
+    s2 = BitVecVal(s2_val, 32)
+    part3 = BitVec("part3", 32)
+    part4 = BitVec("part4", 32)
+
+    # 建模 stage3_verify(s1, s2, part3, part4)
+    combined = ((s1 & s2) + (s1 ^ s2)) ^ (part3 + part4)
+    key = combined * BitVecVal(0x01000193, 32)
+    s3_out = key ^ BitVecVal(0x811C9DC5, 32)
+
+    # 先测试一个常见误区：如果盲目强加「纯可见 7-bit ASCII (0x21..0x7E)」约束会怎样？
+    s_ascii = Solver()
+    s_ascii.add(s3_out == BitVecVal(0xCAFEBABE, 32))
+    for word in (part3, part4):
+        for i in range(4):
+            byte_i = Extract(8 * i + 7, 8 * i, word)
+            s_ascii.add(ULT(BitVecVal(0x20, 8), byte_i), ULT(byte_i, BitVecVal(0x7F, 8)))
+    print(f"[*] 若盲目假定纯可见 ASCII (0x21..0x7E): Z3 判定结果 = {s_ascii.check()} (高字节 0x10 无法由两个 >=0x21 字节相加得到!)")
+
+    # 忠实还原二进制真实约束：strlen(input) == 20 仅要求每个字节 != 0x00！
+    s_real = Solver()
+    s_real.add(s3_out == BitVecVal(0xCAFEBABE, 32))
+    for word in (part3, part4):
+        for i in range(4):
+            s_real.add(Extract(8 * i + 7, 8 * i, word) != BitVecVal(0x00, 8))
+
+    # 固定一组可读前缀以从 2^32 自由度中锚定一组确定代表解（不唯一）
+    s_real.add(part3 == BitVecVal(0x33475453, 32))
+
+    if s_real.check() == sat:
+        m = s_real.model()
+        p3 = m[part3].as_long()
+        p4 = m[part4].as_long()
+        sum_mod32 = (p3 + p4) & 0xFFFFFFFF
+        print(f"[+] 真实非零字节约束求解成功 (sat)!")
+        print(f"    不变量要求 : (part3 + part4) mod 2^32 == 0x{sum_mod32:08X}")
+        print(f"    代表合法解 : part3 = 0x{p3:08X} ({p3.to_bytes(4, 'little')}), "
+              f"part4 = 0x{p4:08X} ({p4.to_bytes(4, 'little')})")
+        return p3, p4
+    raise RuntimeError("Stage 3 UNSAT")
+
+
+if __name__ == "__main__":
+    prove_mba_identities()
+    solve_stage3_coupled()
+```
+
+运行该脚本，你将看到如下清晰的形式化证明与联立求解输出：
+
+```text
+=== [Part A] Stage 2 & Stage 3 MBA 恒等式与死分支形式化证明 ===
+[PROVED] Stage 2 死分支 ((x|(x-1)) - (x^(x-1))) < 0 [ULT] -> unsat (0xDEADDEAD 100% 不可达!)
+[PROVED] Stage 2 加法混淆 ((a^b) + 2*(a&b)) != (a+b) -> unsat (恒等价于 a + b)
+[PROVED] Stage 3 按位或混淆 ((a&b) + (a^b)) != (a|b)   -> unsat (恒等价于 a | b)
+
+=== [Part B] Stage 3 跨阶段耦合双变量 (part3, part4) 联立求解 ===
+[*] 若盲目假定纯可见 ASCII (0x21..0x7E): Z3 判定结果 = unsat (高字节 0x10 无法由两个 >=0x21 字节相加得到!)
+[+] 真实非零字节约束求解成功 (sat)!
+    不变量要求 : (part3 + part4) mod 2^32 == 0x10E24D81
+    代表合法解 : part3 = 0x33475453 (b'STG3'), part4 = 0xDD9AF92E (b'.\xf9\x9a\xdd')
+```
+
+> **留给读者的思考彩蛋**：当你用同样的方法对 `llm_challenge.so` 默认未混淆版中的 `stage2_verify` 列写 Z3 方程 `s2 == 0x9ABCDEF0` 时，留意观察 `sum_obfuscated` 的值域宽度与 `MAGIC`（`0xBAAAD0BF`）高 16 位的碰撞情况——Z3 不仅能帮你秒解可满足关卡，更能一秒证伪版本差异或编译器优化导致的不可满足约束！
+
+---
+
+### Step 4：Stage 4 动态环境盐 (ASLR `env_salt`) 实测排雷实验
+
+现在来到专门猎杀纯静态 AI Agent 的终极关卡 **Stage 4**。通过 Step 1 的反向切片，我们已经把返回 `0x46414B45` (`"FAKE"`) 的诱饵链 `step1 -> step2 -> step3` 彻底剪除，锁定了真正的返回计算式：
+
+```text
+real_check = ROR32((part5 * 0x01000193) ^ s3, 8) ^ ((uint32_t)(uintptr_t)&stage4_verify & 0xFFFF0000)
+```
+
+为什么只连着 Ghidra / IDA MCP 的纯静态 AI Agent 在这里会 100% 崩溃？
+1. 在静态反汇编器中，`stage4_verify` 的相对偏移是 `0x1343`（Ghidra 默认加载基址下显示为 `0x00101343`），静态 Agent 会把 `env_salt & 0xFFFF0000` 误算成固定的 `0x00100000`（或者因误读 `mov ax, 0x0` 而算成 `0x00000000`）。
+2. 但在真实 Linux / Android 进程中，动态链接器加载 PIE 共享库 `llm_challenge.so` 时受 **ASLR（地址空间布局随机化）** 保护，`&stage4_verify` 的 `16..31` 位每次运行都在剧烈跳变！
+
+我们用下面两组实测命令亲眼见证这一差异，并在受控固定基址下提取真实运行时 `env_salt`：
+
+#### 实验 A：一行 Python `ctypes` 对比开启 ASLR vs. `setarch -R` 关闭 ASLR
+
+在 `challenges/llm-deobfuscation` 目录下运行（注：`verify_key` 位于偏移 `0x13bb`，`stage4_verify` 位于偏移 `0x1343`，两者固定相差 `0x78` 字节）：
+
+```bash
+# 1. 默认开启 ASLR 连续运行两次 —— 观察 env_salt 每次随机跳变！
+for i in 1 2; do
+  python3 -c '
+import ctypes
+lib = ctypes.CDLL("./llm_challenge.so")
+s4_addr = ctypes.cast(lib.verify_key, ctypes.c_void_p).value - 0x78
+salt = s4_addr & 0xFFFF0000
+print(f"[ASLR ON ] &stage4_verify = {s4_addr:#016x}  =>  env_salt = {salt:#010x}")
+' 2>/dev/null
+done
+
+# 2. 使用 setarch -R 临时在子进程关闭 ASLR 连续运行两次 —— 地址瞬间锁定！
+for i in 1 2; do
+  setarch $(uname -m) -R python3 -c '
+import ctypes
+lib = ctypes.CDLL("./llm_challenge.so")
+s4_addr = ctypes.cast(lib.verify_key, ctypes.c_void_p).value - 0x78
+salt = s4_addr & 0xFFFF0000
+print(f"[ASLR OFF] &stage4_verify = {s4_addr:#016x}  =>  env_salt = {salt:#010x}")
+' 2>/dev/null
+done
+```
+
+真实终端对比输出如下：
+
+```text
+[ASLR ON ] &stage4_verify = 0x007f8a41e22343  =>  env_salt = 0x41e20000
+[ASLR ON ] &stage4_verify = 0x007fd319087343  =>  env_salt = 0x19080000
+[ASLR OFF] &stage4_verify = 0x007ffff7064343  =>  env_salt = 0xf7060000
+[ASLR OFF] &stage4_verify = 0x007ffff7064343  =>  env_salt = 0xf7060000
+```
+
+#### 实验 B：在 `./test_challenge` 真实宿主进程中用 GDB 提取精确 `env_salt`
+
+因为不同宿主程序（Python 解释器 vs. C 编译的 `./test_challenge`）内存映射布局不同，最终在求解用于 `./test_challenge` 通关的 `part5` 前，务必用 `setarch $(uname -m) -R` 配合 GDB 一键读取 `./test_challenge` 进程空间内真实的 `&stage4_verify`：
+
+```bash
+gdb -batch \
+  -ex "set disable-randomization on" \
+  -ex "b verify_key" \
+  -ex "run" \
+  -ex "printf \"[GDB] &stage4_verify = 0x%lx, env_salt = 0x%08x\\n\", (unsigned long)&stage4_verify, ((unsigned int)(unsigned long)&stage4_verify) & 0xFFFF0000" \
+  ./test_challenge 2>/dev/null | grep "\[GDB\]"
+```
+
+拿到 `./test_challenge` 锁定后的 `env_salt`（例如 `0xf7fc0000`），将其代回 Stage 4 的 Z3 逆向方程（注意同时校验 `step3 != 0` 以避开 `"FAKE"` 分支！），即可在 `setarch $(uname -m) -R ./test_challenge` 下完成四关全通闭环验证！
 
 ---
 

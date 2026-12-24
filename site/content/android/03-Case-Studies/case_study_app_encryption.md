@@ -1,6 +1,7 @@
 ---
 title: "主流 App 加密签名机制案例"
 date: 2025-05-15
+lastmod: 2026-12-24
 type: posts
 tags: ["RSA", "案例分析", "加密分析", "Hook", "IDA Pro", "反混淆"]
 weight: 10
@@ -293,3 +294,162 @@ if __name__ == '__main__':
 ```
 
 通过黑盒 RPC，我们可以绕过对 VMP 等复杂技术的直接对抗，将逆向的重点放在寻找和调用关键函数上，这在当今的高级移动安全攻防中是一种务实且高效的策略。
+
+---
+
+## 实战演练场：本地搭建并审计一套“混合加密 + 防重放签名”通信沙箱
+
+理解复杂 App 加密协议最快的方式，是**亲手在本地跑通一套涵盖「RSA 会话密钥封装 + AES-128-GCM 载荷认证加密 + Canonical HMAC-SHA256 防篡改防重放签名」的完整客户端与服务端闭环**，并在其上模拟常见的协议设计缺陷与安全审计测试。
+
+### 协议架构设计图
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端 (Client)
+    participant S as API 网关 (Server)
+    Note over C: 1. 随机生成一次性 16B AES 会话密钥 K_aes 与 12B Nonce
+    Note over C: 2. 使用服务端 RSA 公钥 (OAEP-SHA256) 封装 K_aes -> X-Enc-Key
+    Note over C: 3. 将 Path + Timestamp + Nonce 作为 GCM AAD 绑定加密 JSON Body
+    Note over C: 4. 计算 Canonical String 的 HMAC-SHA256(key=K_aes) -> X-Sign
+    C->>S: POST /api/v1/transfer (Headers + Base64 Ciphertext)
+    Note over S: 5. 校验 Timestamp 窗口 (±60s) 与 Nonce 唯一性（防重放）
+    Note over S: 6. RSA 私钥解封 K_aes -> 验签 X-Sign -> AES-GCM 解密并校验 AAD
+    S-->>C: 200 OK {"code": 0, "status": "verified"}
+```
+
+### 动手实验：单文件可运行沙箱 (`hybrid_protocol_lab.py`)
+
+只需安装标准密码学库 `pip install cryptography`，将以下代码保存为 `hybrid_protocol_lab.py` 并运行，即可在本地完整观察**正常加密通信**以及**参数篡改、报文重放、Header 剥离**三大攻击场景下的校验响应：
+
+```python
+#!/usr/bin/env python3
+"""
+移动端混合加密与防重放签名协议本地教学沙箱
+涵盖: RSA-OAEP 密钥协商 + AES-128-GCM (含 AAD 上下文绑定) + HMAC-SHA256 规范化签名
+"""
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+from urllib.parse import urlencode
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+
+class SecureAPIGateway:
+    """模拟企业级 App 后端安全网关"""
+
+    def __init__(self, replay_window_sec: int = 60):
+        self._priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        self.pub_key = self._priv_key.public_key()
+        self.replay_window = replay_window_sec
+        self._used_nonces: set[str] = set()
+
+    @staticmethod
+    def build_canonical_string(method: str, path: str, query: dict, ts: str, nonce: str, body_bytes: bytes) -> bytes:
+        sorted_q = urlencode(sorted((k, v) for k, v in query.items() if v is not None and k != "sign"))
+        body_sha256 = hashlib.sha256(body_bytes).hexdigest()
+        canonical = f"{method.upper()}\n{path}\n{sorted_q}\n{ts}\n{nonce}\n{body_sha256}"
+        return canonical.encode("utf-8")
+
+    def verify_and_handle(self, method: str, path: str, query: dict, headers: dict, raw_body_b64: str) -> tuple[int, str]:
+        try:
+            ts = headers["X-Timestamp"]
+            nonce = headers["X-Nonce"]
+            enc_key_b64 = headers["X-Enc-Key"]
+            client_sign = headers["X-Sign"]
+
+            # 1. 防重放校验：时间窗口 + Nonce 去重池
+            now = int(time.time())
+            if abs(now - int(ts)) > self.replay_window:
+                return 401, "REJECTED: Timestamp expired (out of 60s window)"
+            if nonce in self._used_nonces:
+                return 401, "REJECTED: Replay attack detected (duplicate Nonce)"
+
+            # 2. RSA-OAEP 解封单次会话密钥 K_aes
+            session_key = self._priv_key.decrypt(
+                base64.b64decode(enc_key_b64),
+                padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None),
+            )
+
+            # 3. 校验 Canonical HMAC-SHA256 签名（恒定时间比较防时序侧信道）
+            cipher_blob = base64.b64decode(raw_body_b64)
+            canonical = self.build_canonical_string(method, path, query, ts, nonce, cipher_blob)
+            expected_sign = hmac.new(session_key, canonical, hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(expected_sign, client_sign):
+                return 403, "REJECTED: Signature mismatch (Query/Path/Body tampered!)"
+
+            # 4. AES-128-GCM 解密并校验 AAD（防止将 A 接口的加密包移花接木发往 B 接口！）
+            gcm_iv, ct_with_tag = cipher_blob[:12], cipher_blob[12:]
+            aad = f"{path}|{ts}|{nonce}".encode("utf-8")
+            plaintext = AESGCM(session_key).decrypt(gcm_iv, ct_with_tag, aad)
+
+            self._used_nonces.add(nonce)
+            data = json.loads(plaintext.decode("utf-8"))
+            return 200, f"ACCEPTED: Decrypted payload = {data}"
+        except Exception as exc:
+            return 400, f"REJECTED: Crypto/Protocol error ({type(exc).__name__})"
+
+
+def build_client_request(pub_key, method: str, path: str, query: dict, payload: dict) -> tuple[dict, str]:
+    """模拟客户端 App SDK 组装加密与签名请求"""
+    session_key = os.urandom(16)   # 每次请求独立的 128-bit AES 会话密钥
+    gcm_iv = os.urandom(12)        # GCM 标准 96-bit IV
+    ts = str(int(time.time()))
+    nonce = os.urandom(8).hex()
+
+    # 使用 AAD 将密文与当前请求路径、时间戳强绑定
+    aad = f"{path}|{ts}|{nonce}".encode("utf-8")
+    ct_with_tag = AESGCM(session_key).encrypt(
+        gcm_iv, json.dumps(payload, separators=(",", ":")).encode("utf-8"), aad
+    )
+    cipher_blob = gcm_iv + ct_with_tag
+
+    # RSA 公钥封装会话密钥
+    enc_key = pub_key.encrypt(
+        session_key,
+        padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None),
+    )
+
+    canonical = SecureAPIGateway.build_canonical_string(method, path, query, ts, nonce, cipher_blob)
+    sign = hmac.new(session_key, canonical, hashlib.sha256).hexdigest()
+
+    headers = {
+        "X-Timestamp": ts,
+        "X-Nonce": nonce,
+        "X-Enc-Key": base64.b64encode(enc_key).decode(),
+        "X-Sign": sign,
+    }
+    return headers, base64.b64encode(cipher_blob).decode()
+
+
+if __name__ == "__main__":
+    gw = SecureAPIGateway()
+    q = {"channel": "android", "ver": "8.4.0"}
+    hdrs, body_b64 = build_client_request(
+        gw.pub_key, "POST", "/api/v1/order", q, {"sku": "BOOK-RE-2026", "qty": 1}
+    )
+
+    print("1) [正常请求]  ->", gw.verify_and_handle("POST", "/api/v1/order", q, hdrs, body_b64))
+    print("2) [原包重放]  ->", gw.verify_and_handle("POST", "/api/v1/order", q, hdrs, body_b64))
+
+    hdrs2, body2 = build_client_request(gw.pub_key, "POST", "/api/v1/order", q, {"sku": "BOOK-RE-2026", "qty": 1})
+    tampered_q = {"channel": "android", "ver": "9.9.9"}  # 模拟在 Repeater 中修改 URL 参数但未重算签名
+    print("3) [篡改Query] ->", gw.verify_and_handle("POST", "/api/v1/order", tampered_q, hdrs2, body2))
+```
+
+### 预期运行输出与协议分析启示
+
+```text
+1) [正常请求]  -> (200, "ACCEPTED: Decrypted payload = {'sku': 'BOOK-RE-2026', 'qty': 1}")
+2) [原包重放]  -> (401, 'REJECTED: Replay attack detected (duplicate Nonce)')
+3) [篡改Query] -> (403, 'REJECTED: Signature mismatch (Query/Path/Body tampered!)')
+```
+
+**动手思考（安全评估与逆向抓包对照）**：
+1. **观察字段字节长度快速定性**：抓包看到 `X-Enc-Key` 解 Base64 后恰好是 **256 字节（2048 bit）** 且每次请求完全随机，即可第一时间判断它是 **RSA-2048 封装的动态会话密钥**；看到 `X-Sign` 是 **64 位十六进制字符（32 字节）**，优先排查 `HMAC-SHA256` 或 `SHA-256`。
+2. **定位切入点**：既然 `session_key` 是在客户端随机生成后同时传给 `RSA` 和 `AESGCM` 的，在实战审计中只需监控系统密码学原语的密钥入参，就能立刻看清整套混合协议的上下文绑定结构！
+

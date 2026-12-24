@@ -5,6 +5,22 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.2.0] - 2026-12-24
+
+> **更新时间**：`2026-12-24 09:10 (UTC+8)` · 基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 完成第二轮实战化深耕与全量离线 PDF 重制。
+
+### Added - 新增
+- **14 篇核心章节增补零门槛可复现「实战演练场 (Hands-on Labs)」**：
+  - **Android 演练场（6 篇）**：`jadx_guide.md`（本地 30 秒生成混淆 DEX + `jadx-script` AST 解密 + Frida `app_process64` 联调）、`llm_assisted_deobfuscation.md`（Z3 不透明谓词恒真证明、多阶段联立求解与 `setarch -R` ASLR 动态基址排雷）、`play_integrity_and_key_attestation.md`（Frida 主动触发证明 + 纯 Python 高标签号 ASN.1 DER 解码器）、`jni_development.md`（仓库 `playground/jni` 与 `risk-control-sdk` `ArtMethod` 直接注册编译实测）、`case_study_app_encryption.md`（单文件 RSA-OAEP + AES-128-GCM + HMAC-SHA256 防重放网关沙箱）、`ja4_fingerprinting.md`（零依赖本地 TLS `ClientHello` 实时探针对比 `curl` vs `urllib`）。
+  - **Web 演练场（8 篇）**：`browser_devtools.md`（58 行单文件反无限 `debugger` + 闭包密钥靶场）、`charles_guide.md`（可导入 Rewrite XML + `protoc --decode_raw` 流水线）、`fiddler_guide.md`（JScript.NET `CustomRules.js` 自动去反调试与 JSON 落盘）、`puppeteer_playwright.md`（Playwright + FastAPI 多页池化 JSVMP 签名 RPC 服务）、`hooking_techniques.md`（`WeakMap` 防 `toString` 隐身 Hook + `watchEnv` ES6 Proxy 补环境吐日志器 + 单文件靶场）、`webassembly_basics.md`（内嵌 173 字节已编译 Wasm 签名模块零配置实操）、`cookie_and_storage.md`（Cookie 条件断点与 `IndexedDB` 指纹雷达）、`cors_and_same_origin_policy.md`（Node.js / Python `aiohttp` 本地透明跨域反代）。
+
+### Changed - 变更与重构建
+- **升级统一 PDF 生成引擎 (`generate_pdf.py` & `android_reversing/mkdocs.yml`) 并全量重生成双册 PDF**：
+  - 将 PDF 内容源从旧归档目录直连切换至最新 Hugo 主干 `site/content/`（剥离 YAML Frontmatter、兼容 Hugo `ref` 短代码与 GFM 表格插件，适配 Linux Noto Sans CJK 中文排版）。
+  - Android PDF 章节从旧版 92 篇扩充至全量 **108 章节**（收录全部 eBPF、KernelSU、GKI、版本安全演进、JADX、Play Integrity、LLM 反混淆与新增实战演练场），Web PDF 收录全量 **80 章节**，封面与页脚写入精确更新时间 `2026-12-24 (UTC+8)` 并自动同步至 `output/` 与 `site/static/pdf/`。
+
+---
+
 ## [2.1.0] - 2026-12-23
 
 > **版本亮点**：本版本的全仓深度查漏补缺、前沿核心章节增补、8 篇存量薄弱章节实战化重构，以及 Hugo 全站 **589 页构建产物 / 15,500+ 条内部链接零断链（0 Broken Links）** 工程级核验，均基于 **Carbon（Google Antigravity · Gemini 4 Carbon）** 协同完成。

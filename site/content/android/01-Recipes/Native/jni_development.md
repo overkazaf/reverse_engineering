@@ -1,6 +1,7 @@
 ---
 title: "JNI 开发与调用原理"
 date: 2025-02-16
+lastmod: 2026-12-24
 type: posts
 tags: ["Native层", "签名验证", "SSL Pinning", "Frida", "Ghidra", "DEX"]
 weight: 10
@@ -519,3 +520,62 @@ Interceptor.attach(RegisterNatives, {
 | 字符串加密 | 加密关键字符串         | 动态调试获取解密后的值 |
 | 反调试检测 | 检测调试器/Frida       | 绕过反调试             |
 | 代码混淆   | OLLVM 等混淆           | 符号执行/模式识别      |
+
+---
+
+## 实战演练场：动手编译并剖析仓库内置 `playground/` 双工程
+
+为了让你无需连接手机就能在本地电脑（macOS / Linux）体验真实的 JNI 交互与高阶注册隐藏机制，本仓库在 `android_reversing/playground/` 目录下内置了两套可直接通过 JDK + CMake 编译运行的实战演练工程。
+
+### 实验一：基础 JNI 跨层调用与符号导出审计 (`playground/jni`)
+
+#### 第 1 步：编译动态库与 Java 宿主并运行
+
+```bash
+cd android_reversing/playground/jni
+mkdir -p build && cd build
+
+# 自动定位本机 JDK 头文件路径并构建共享库
+cmake ..
+make
+
+# 编译 Java 调用入口并挂载动态库路径运行
+javac -d . ../src/com/example/jnidemo/*.java 2>/dev/null || true
+ls -lh lib*
+```
+
+#### 第 2 步：使用二进制工具观察静态注册 vs 动态注册符号表差异
+
+编译完成后，使用 `nm` 或 `readelf` 检验导出符号表——这是逆向工程师拿到 `.so` 后的第一规定动作：
+
+```bash
+# Linux 使用 nm -D 或 readelf -Ws；macOS 使用 nm -gU
+nm -D libjnidemo.so | grep -E "Java_|JNI_OnLoad"
+```
+
+- **观察重点 1**：若看到完整的 `Java_com_example_...` 符号，说明采用了**静态注册**，在 IDA/Ghidra 中可直接按类名检索定位。
+- **观察重点 2**：若导出表中仅有 `JNI_OnLoad` 而无任何 `Java_` 前缀符号（并且执行 `strip --strip-unneeded` 剥离了调试符号），说明采用了**动态注册**，所有函数映射均收敛在 `RegisterNatives` 的 `JNINativeMethod` 三元组结构体数组中。
+
+---
+
+### 实验二：进阶对抗——绕过 `RegisterNatives` 的 `ArtMethod` 直接注册 (`playground/risk-control-sdk`)
+
+许多高强度风控 SDK 意识到安全研究员会通杀 Hook `RegisterNatives` 来一键打印所有 Native 函数地址，因此演进出了**不调用 `RegisterNatives`，直接定位内存中 `ArtMethod` 结构体并篡改其 `entry_point_from_jni_` 指针**的高阶隐藏技术！
+
+本仓库 `playground/risk-control-sdk` 完整复现了这一工业级机制：
+
+```bash
+cd android_reversing/playground/risk-control-sdk
+
+# 一键编译 C/C++ Native 核心库、Java SDK 封装并运行全套单元测试
+mkdir -p build && cd build
+cmake ..
+make
+ctest --output-on-failure -V
+```
+
+#### 动手核验与思考清单
+1. 阅读 `playground/risk-control-sdk/docs/ArtMethod_Direct_Registration.md` 与 `examples/ArtMethodDemo.java`，对比常规 `RegisterNatives` 与直接写 `ArtMethod` 偏移（`data_` / `entry_point_from_jni_`）在调用栈上的区别。
+2. **防御与审计视角**：当 `RegisterNatives` Hook 一无所获，但 Java 层明明成功执行了 `private static native String collectFingerprint()` 时，如何在运行时找出它真正跳转到的 `.so` 函数地址？
+   - **答案路径**：在调用该 `native` 方法**之后**，通过 Frida 读取对应 `java.lang.reflect.Method` 关联的 `ArtMethod` 结构体内存，直接读取 `entry_point_from_jni_` 指针并用 `Process.findModuleByAddress(ptr)` 反查所属 SO 模块与文件偏移！（详见 **[ART 运行时机制](../../04-Reference/Foundations/art_runtime.md)**）。
+

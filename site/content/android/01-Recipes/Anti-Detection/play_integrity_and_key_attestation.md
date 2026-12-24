@@ -1,6 +1,7 @@
 ---
 title: "Play Integrity 与硬件密钥证明 (Key Attestation) 深度对抗"
 date: 2026-12-22
+lastmod: 2026-12-24
 type: posts
 tags: ["Android", "Play Integrity", "Key Attestation", "TEE", "Root检测", "反检测", "KernelSU"]
 weight: 25
@@ -145,7 +146,7 @@ def inspect_attestation_cert(pem_data: bytes):
         ext = cert.extensions.get_extension_for_oid(ATTESTATION_OID)
         raw_asn1 = ext.value.value
         print(f"[+] 发现 Key Attestation 扩展，原始 DER 长度: {len(raw_asn1)} bytes")
-        # 可结合 pyasn1 按上方 KeyDescription Schema 解码 attestationSecurityLevel 与 RootOfTrust
+        # 完整零第三方 ASN.1 库依赖的 DER TLV 逐字段解码器见下文「实战演练场 -> Step 2 (parse_key_attestation.py)」
     except x509.ExtensionNotFound:
         print("[-] 该证书不包含硬件证明扩展")
 ```
@@ -209,7 +210,400 @@ def inspect_attestation_cert(pem_data: bytes):
 
 ---
 
-## 6. 策略总结与关联章节
+## 实战演练场：真机生成并逐字段解码 TEE 硬件密钥证明证书链
+
+纸上谈兵不如真机实测。你不需要寻找任何银行 App，只要手头有一台开启了 `frida-server` 的 Android 手机（无论是未解锁状态、已解 BL 锁的 Magisk/KernelSU 真机，还是配置了 TrickyStore 的测试机），都可以用下面两步**主动唤醒手机内的 TEE / StrongBox 签发一套真实的硬件证明证书链，并在本地逐字节拆开它的底层底牌**！
+
+### Step 1：使用 Frida 主动触发 AndroidKeyStore 硬件证明并导出完整 PEM 证书链
+
+我们将脚本注入到任意已安装的普通应用进程（如系统设置 `com.android.settings` 或你自己的测试包）中，主动调用 `KeyPairGenerator.getInstance("EC", "AndroidKeyStore")`，写入自定义防重放质询值 `"RE_COOKBOOK_LAB_2026"`，导出完整的 X.509 PEM 证书链，并在最后自动销毁测试密钥别名（零残留）。
+
+保存以下脚本为 `trigger_and_dump_attestation.js`：
+
+```javascript
+// trigger_and_dump_attestation.js
+// 附加到任意 App 进程，主动向 TEE/KeyMint 请求生成带 Attestation 扩展的 EC 密钥对并导出 PEM 证书链
+Java.perform(function () {
+    const ALIAS = "re_cookbook_att_probe_" + Date.now();
+    const CHALLENGE_STR = "RE_COOKBOOK_LAB_2026";
+
+    const KeyPairGenerator = Java.use("java.security.KeyPairGenerator");
+    const KeyStore = Java.use("java.security.KeyStore");
+    const KeyProperties = Java.use("android.security.keystore.KeyProperties");
+    const Builder = Java.use("android.security.keystore.KeyGenParameterSpec$Builder");
+    const ECGenParameterSpec = Java.use("java.security.spec.ECGenParameterSpec");
+    const Base64 = Java.use("android.util.Base64");
+    const JString = Java.use("java.lang.String");
+    const File = Java.use("java.io.File");
+    const FileOutputStream = Java.use("java.io.FileOutputStream");
+    const ActivityThread = Java.use("android.app.ActivityThread");
+
+    function toPemBlock(derByteArray) {
+        const b64 = Base64.encodeToString(derByteArray, Base64.NO_WRAP.value);
+        const lines = [];
+        for (let i = 0; i < b64.length; i += 64) {
+            lines.push(b64.substring(i, Math.min(i + 64, b64.length)));
+        }
+        return "-----BEGIN CERTIFICATE-----\n" + lines.join("\n") + "\n-----END CERTIFICATE-----\n";
+    }
+
+    const ks = KeyStore.getInstance("AndroidKeyStore");
+    ks.load(null);
+
+    try {
+        console.log(`[*] 正在请求 AndroidKeyStore (TEE/StrongBox) 生成证明密钥对, Alias = ${ALIAS}`);
+        console.log(`[*] 写入 Attestation Challenge = "${CHALLENGE_STR}"`);
+
+        const purpose = KeyProperties.PURPOSE_SIGN.value | KeyProperties.PURPOSE_VERIFY.value;
+        const specBuilder = Builder.$new(ALIAS, purpose)
+            .setAlgorithmParameterSpec(ECGenParameterSpec.$new("secp256r1"))
+            .setDigests([KeyProperties.DIGEST_SHA256.value])
+            .setAttestationChallenge(JString.$new(CHALLENGE_STR).getBytes("UTF-8"));
+
+        const kpg = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC.value, "AndroidKeyStore");
+        kpg.initialize(specBuilder.build());
+        kpg.generateKeyPair();
+
+        const chain = ks.getCertificateChain(ALIAS);
+        if (chain === null || chain.length === 0) {
+            console.log("[-] 未获取到证书链，该设备或虚拟环境可能不支持硬件密钥证明！");
+            return;
+        }
+
+        console.log(`[+] 成功导出 X.509 硬件证明证书链，共 ${chain.length} 张证书 (0=Leaf -> ${chain.length - 1}=Root CA)\n`);
+
+        let fullPem = "";
+        for (let idx = 0; idx < chain.length; idx++) {
+            fullPem += toPemBlock(chain[idx].getEncoded());
+        }
+
+        // 1. 直接向控制台打印完整 PEM 证书链（可直接复制保存为 chain.pem）
+        console.log(fullPem);
+
+        // 2. 同时写入当前宿主 App 的私有缓存目录（免存储权限，方便 adb pull）
+        const app = ActivityThread.currentApplication();
+        if (app !== null) {
+            const outFile = File.$new(app.getCacheDir(), "attestation_chain.pem");
+            const fos = FileOutputStream.$new(outFile);
+            fos.write(JString.$new(fullPem).getBytes("UTF-8"));
+            fos.close();
+            console.log(`[+] 完整证书链已同步保存至设备路径: ${outFile.getAbsolutePath()}`);
+        }
+    } catch (err) {
+        console.log("[-] 触发 Key Attestation 异常: " + err);
+    } finally {
+        if (ks.containsAlias(ALIAS)) {
+            ks.deleteEntry(ALIAS);
+            console.log(`[*] 已自动清理测试密钥别名: ${ALIAS} (KeyStore 零残留)`);
+        }
+    }
+});
+```
+
+连接手机执行如下命令，即可将整条证书链抓取到本地 `chain.pem`：
+
+```bash
+# 先确保手机前台打开了“设置”应用 (com.android.settings)，然后注入执行：
+frida -U -n com.android.settings -l trigger_and_dump_attestation.js -q -e "setTimeout(()=>console.log('done'), 1500)" | tee raw_frida.log
+
+# 提取纯 PEM 证书链保存为 chain.pem
+sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p' raw_frida.log > chain.pem
+```
+
+---
+
+### Step 2：自包含 ASN.1 DER TLV 证书链深度解码器 (`parse_key_attestation.py`)
+
+许多教程在解析 `OID 1.3.6.1.4.1.11129.2.1.17` 时依赖繁琐的外部 `.asn` 编译文件或过时的第三方库。事实上，Android Key Attestation 扩展遵循非常规整的 **DER TLV（Tag-Length-Value）** 编码（其中 `[704] rootOfTrust`、`[705] osVersion` 等大号标签采用 ASN.1 多字节 High-Tag-Number Base-128 变长编码）。
+
+下面提供一份**仅依赖 `cryptography` 标准库、内置完整 DER TLV 解析引擎**的独立取证脚本 `parse_key_attestation.py`：
+
+```python
+#!/usr/bin/env python3
+"""
+parse_key_attestation.py — Android Hardware Key Attestation 证书链与 RootOfTrust 逐字段解码器
+唯一依赖: pip install cryptography
+用法示例: python3 parse_key_attestation.py chain.pem
+"""
+import sys
+from pathlib import Path
+from cryptography import x509
+from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
+
+ATTESTATION_OID = x509.ObjectIdentifier("1.3.6.1.4.1.11129.2.1.17")
+
+SECURITY_LEVEL_MAP = {
+    0: "Software (软件级 keystore2 - 无硬件防篡改背书) [0]",
+    1: "TrustedEnvironment / TEE (硬件可信执行环境 TrustZone) [1]",
+    2: "StrongBox (独立安全芯片 如 Titan M2) [2]",
+}
+
+VERIFIED_BOOT_STATE_MAP = {
+    0: "Verified (GREEN - 官方原厂签名且完整) [0]",
+    1: "SelfSigned (YELLOW - 自定义公钥签名校验) [1]",
+    2: "Unverified (ORANGE - Bootloader 已解锁!) [2]",
+    3: "Failed (RED - 启动镜像校验失败) [3]",
+}
+
+AUTH_TAG_NAMES = {
+    704: "rootOfTrust",
+    705: "osVersion",
+    706: "osPatchLevel",
+    710: "attestationIdBrand",
+    711: "attestationIdDevice",
+    712: "attestationIdProduct",
+    716: "attestationIdModel",
+    718: "vendorPatchLevel",
+    719: "bootPatchLevel",
+}
+
+
+def read_der_tlv(buf: bytes, offset: int = 0) -> tuple[tuple[int, bool, int, bytes], int]:
+    """轻量级标准 ASN.1 DER TLV 读取器（原生支持 >=31 的多字节 High-Tag-Number 标签，如 [704] -> BF 85 40）"""
+    if offset >= len(buf):
+        raise ValueError("DER 解析越界: 读取 Tag 失败")
+    b0 = buf[offset]
+    tag_class = (b0 >> 6) & 0x03       # 0=Universal, 2=Context-Specific
+    constructed = bool((b0 >> 5) & 1)  # True=内部嵌套子 TLV
+    tag_num = b0 & 0x1F
+    idx = offset + 1
+
+    # 处理大号 Tag (如 704..719): 低 5 位全 1 (0x1F)，后续按 7-bit Base128 大端拼接
+    if tag_num == 0x1F:
+        tag_num = 0
+        while True:
+            b = buf[idx]
+            idx += 1
+            tag_num = (tag_num << 7) | (b & 0x7F)
+            if not (b & 0x80):
+                break
+
+    # 读取 DER Length
+    l0 = buf[idx]
+    idx += 1
+    if l0 < 0x80:
+        length = l0
+    else:
+        num_bytes = l0 & 0x7F
+        length = int.from_bytes(buf[idx : idx + num_bytes], "big")
+        idx += num_bytes
+
+    end = idx + length
+    if end > len(buf):
+        raise ValueError(f"DER Value 长度越界: tag={tag_num}, need={end}, total={len(buf)}")
+    return (tag_class, constructed, tag_num, buf[idx:end]), end
+
+
+def iter_der_children(container_bytes: bytes) -> list[tuple[int, bool, int, bytes]]:
+    off = 0
+    children = []
+    while off < len(container_bytes):
+        node, off = read_der_tlv(container_bytes, off)
+        children.append(node)
+    return children
+
+
+def der_int(val: bytes) -> int:
+    return int.from_bytes(val, "big", signed=True)
+
+
+def verify_parent_signature(child: x509.Certificate, issuer_cert: x509.Certificate) -> bool:
+    pub = issuer_cert.public_key()
+    try:
+        if isinstance(pub, ec.EllipticCurvePublicKey):
+            pub.verify(child.signature, child.tbs_certificate_bytes, ec.ECDSA(child.signature_hash_algorithm))
+        elif isinstance(pub, rsa.RSAPublicKey):
+            pub.verify(
+                child.signature,
+                child.tbs_certificate_bytes,
+                padding.PKCS1v15(),
+                child.signature_hash_algorithm,
+            )
+        return True
+    except Exception:
+        return False
+
+
+def format_os_ver(ver_int: int) -> str:
+    if ver_int <= 0:
+        return f"{ver_int} (Bootloader 未注入或由系统层处理)"
+    major = ver_int // 10000
+    minor = (ver_int // 100) % 100
+    patch = ver_int % 100
+    return f"{ver_int} (Android {major}.{minor}.{patch})"
+
+
+def dump_authorization_list(label: str, seq_body: bytes) -> None:
+    print(f"\n  [{label}]")
+    found_any = False
+    for tag_class, _, tag_num, raw_explicit in iter_der_children(seq_body):
+        if tag_class != 2 or tag_num not in AUTH_TAG_NAMES:
+            continue
+        found_any = True
+        (_, _, _, inner_val), _ = read_der_tlv(raw_explicit, 0)
+        name = AUTH_TAG_NAMES[tag_num]
+
+        if tag_num == 704:  # RootOfTrust ::= SEQUENCE
+            rot = iter_der_children(inner_val)
+            vb_key = rot[0][3].hex()
+            locked = rot[1][3] != b"\x00"
+            vb_state = der_int(rot[2][3])
+            vb_hash = rot[3][3].hex() if len(rot) > 3 else "<N/A (Attestation < v3)>"
+            print(f"    [{tag_num}] {name}:")
+            print(f"          verifiedBootKey   : {vb_key[:32]}... ({len(rot[0][3])} bytes)")
+            print(f"          deviceLocked      : {locked}")
+            print(f"          verifiedBootState : {VERIFIED_BOOT_STATE_MAP.get(vb_state, f'Unknown({vb_state})')}")
+            print(f"          verifiedBootHash  : {vb_hash[:32]}... ({len(rot[3][3]) if len(rot) > 3 else 0} bytes)")
+        elif tag_num == 705:
+            print(f"    [{tag_num}] {name:<18}: {format_os_ver(der_int(inner_val))}")
+        elif tag_num in (706, 718, 719):
+            print(f"    [{tag_num}] {name:<18}: {der_int(inner_val)}")
+        elif tag_num in (710, 711, 712, 716):
+            print(f"    [{tag_num}] {name:<18}: {inner_val.decode('utf-8', errors='replace')}")
+    if not found_any:
+        print("    (无核心硬件环境标签)")
+
+
+def parse_attestation_chain(pem_path: Path) -> None:
+    certs = x509.load_pem_x509_certificates(pem_path.read_bytes())
+    if not certs:
+        raise SystemExit("[-] 未解析到任何 PEM 证书")
+
+    print(f"=== [1] X.509 证书信任链拓扑核验 (共 {len(certs)} 级) ===")
+    for i, c in enumerate(certs):
+        role = "Leaf (叶子证明证书)" if i == 0 else ("Root CA (根证书)" if i == len(certs) - 1 else f"Intermediate #{i}")
+        serial_hex = format(c.serial_number, "x")
+        sig_status = ""
+        if i + 1 < len(certs):
+            ok = verify_parent_signature(c, certs[i + 1])
+            sig_status = " [上级签名校验: PASS]" if ok else " [上级签名校验: FAIL!]"
+        elif c.issuer == c.subject:
+            ok = verify_parent_signature(c, c)
+            sig_status = " [自签名根校验: PASS]" if ok else " [自签名根校验: FAIL!]"
+        print(f"  [{i}] {role}{sig_status}")
+        print(f"      Serial (CRL查询键): {serial_hex}")
+        print(f"      Subject           : {c.subject.rfc4514_string()}")
+        print(f"      Issuer            : {c.issuer.rfc4514_string()}")
+
+    leaf = certs[0]
+    try:
+        ext = leaf.extensions.get_extension_for_oid(ATTESTATION_OID)
+    except x509.ExtensionNotFound:
+        raise SystemExit("\n[-] 叶子证书不包含 OID 1.3.6.1.4.1.11129.2.1.17 硬件证明扩展！")
+
+    raw = ext.value.value
+    # 兼容直接传入 Java X509Certificate.getExtensionValue() 额外包裹一层 OCTET STRING (0x04) 的数据
+    if raw and raw[0] == 0x04:
+        (_, _, _, raw), _ = read_der_tlv(raw, 0)
+
+    (tc, constructed, tnum, seq_body), _ = read_der_tlv(raw, 0)
+    if tc != 0 or not constructed or tnum != 16:
+        raise SystemExit("[-] KeyDescription 顶层不是合法的 ASN.1 SEQUENCE")
+
+    fields = iter_der_children(seq_body)
+    att_ver = der_int(fields[0][3])
+    att_sec = der_int(fields[1][3])
+    km_ver = der_int(fields[2][3])
+    km_sec = der_int(fields[3][3])
+    challenge = fields[4][3]
+    sw_enforced = fields[6][3]
+    hw_enforced = fields[7][3]
+
+    print("\n=== [2] KeyDescription (OID 1.3.6.1.4.1.11129.2.1.17) 深度解码 ===")
+    print(f"  attestationVersion       : {att_ver}")
+    print(f"  attestationSecurityLevel : {SECURITY_LEVEL_MAP.get(att_sec, str(att_sec))}")
+    print(f"  keyMintVersion           : {km_ver}")
+    print(f"  keyMintSecurityLevel     : {SECURITY_LEVEL_MAP.get(km_sec, str(km_sec))}")
+    print(f"  attestationChallenge     : {challenge!r} (hex: {challenge.hex()})")
+
+    dump_authorization_list("softwareEnforced (软件层 keystore2 记录)", sw_enforced)
+    dump_authorization_list("hardwareEnforced (TEE / StrongBox 硬件熔断背书)", hw_enforced)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(f"用法: python3 {sys.argv[0]} <chain.pem>")
+        sys.exit(1)
+    parse_attestation_chain(Path(sys.argv[1]))
+```
+
+---
+
+### Step 3：实测终端输出对比（已解 BL 锁真机 vs. 锁 BL / Keybox 接管链）与根因排查
+
+运行 `python3 parse_key_attestation.py chain.pem` 后，对照以下两份典型真机解码输出，你就能瞬间明白风控服务端究竟看到了什么：
+
+#### 对比场景 A：已解锁 Bootloader 的常规 Root 真机（未接管 `keystore2`）
+
+```text
+=== [1] X.509 证书信任链拓扑核验 (共 4 级) ===
+  [0] Leaf (叶子证明证书) [上级签名校验: PASS]
+      Serial (CRL查询键): 1
+      Subject           : CN=Android Keystore Key
+      Issuer            : SERIALNUMBER=e8f1a0...,T=TEE
+  ...
+  [3] Root CA (根证书) [自签名根校验: PASS]
+      Serial (CRL查询键): e8fa196314d2fa18...
+      Subject           : SERIALNUMBER=f92009e853b6b045
+      Issuer            : SERIALNUMBER=f92009e853b6b045
+
+=== [2] KeyDescription (OID 1.3.6.1.4.1.11129.2.1.17) 深度解码 ===
+  attestationVersion       : 300
+  attestationSecurityLevel : TrustedEnvironment / TEE (硬件可信执行环境 TrustZone) [1]
+  keyMintVersion           : 300
+  keyMintSecurityLevel     : TrustedEnvironment / TEE (硬件可信执行环境 TrustZone) [1]
+  attestationChallenge     : b'RE_COOKBOOK_LAB_2026' (hex: 52455f434f4f4b424f4f4b5f4c41425f32303236)
+
+  [softwareEnforced (软件层 keystore2 记录)]
+    (无核心硬件环境标签)
+
+  [hardwareEnforced (TEE / StrongBox 硬件熔断背书)]
+    [704] rootOfTrust:
+          verifiedBootKey   : 00000000000000000000000000000000... (32 bytes)
+          deviceLocked      : False
+          verifiedBootState : Unverified (ORANGE - Bootloader 已解锁!) [2]
+          verifiedBootHash  : 7c94a10e8b32d1f49088ac19e72b5501... (32 bytes)
+    [705] osVersion         : 150000 (Android 15.0.0)
+    [706] osPatchLevel      : 202611
+    [718] vendorPatchLevel  : 20261105
+    [719] bootPatchLevel    : 20261105
+```
+
+> **判死刑原因**：虽然整条 4 级证书链由 Google 官方硬件根（`f92009e853b6b045`）完美签发，但 TEE 硬件在 `hardwareEnforced -> [704] rootOfTrust` 中老老实实地写上了 **`deviceLocked: False`** 与 **`Unverified (ORANGE)`**。无论你在用户态怎么隐藏 Root 文件与挂载点，只要服务端解析这张证书，就会一票否决 `MEETS_DEVICE_INTEGRITY` 与 `MEETS_STRONG_INTEGRITY`！
+
+#### 对比场景 B：原厂锁死 BL 或通过 `keystore2` 接管签发后的证书链
+
+```text
+  [hardwareEnforced (TEE / StrongBox 硬件熔断背书)]
+    [704] rootOfTrust:
+          verifiedBootKey   : a9b8c7d64e5f1a2b3c4d5e6f7a8b9c0d... (32 bytes)
+          deviceLocked      : True
+          verifiedBootState : Verified (GREEN - 官方原厂签名且完整) [0]
+          verifiedBootHash  : 441189ab23cd67ef0192837465fa98bc... (32 bytes)
+    [705] osVersion         : 150000 (Android 15.0.0)
+    [706] osPatchLevel      : 202611
+```
+
+#### 根因排查与风控对抗自检三板斧
+
+当你发现证书链已经显示 `deviceLocked: True` + `Verified (GREEN)`，但目标金融 App 或 Play Integrity 依然无法拿到 `STRONG` / 报风控异常时，立刻用以下三步定位真凶：
+
+1. **核查中级/根证书序列号是否已进入 Google 官方 CRL 吊销黑名单**：
+   将脚本输出的 `[1]`、`[2]` 级证书的 **`Serial (CRL查询键)`**（小写十六进制，去掉前导 `0`）拿到 Google 实时吊销接口检索：
+   ```bash
+   curl -s https://android.googleapis.com/attestation/status | jq '.entries["在此填入小写十六进制Serial"]'
+   # 若返回非 null（例如 {"status": "REVOKED", "reason": "KEY_COMPROMISE"}），说明该 Keybox 已被全网拉黑！
+   ```
+2. **核查根证书公钥是否为真实的 Google Hardware Attestation Root CA**：
+   部分自制测试模块使用的是**自签名伪造根证书（AOSP Debug Root）**。虽然本地解析显示 `deviceLocked: True`，但服务端校验证书链锚点（Trust Anchor）不是 Google 官方硬件根公钥时会直接拒收。
+3. **核查 `[705]`/`[706]`/`[719]` 补丁日期与系统 `getprop` 的跨层一致性**：
+   在终端执行 `adb shell getprop ro.build.version.security_patch`：
+   - Google `MEETS_STRONG_INTEGRITY` 要求全部补丁级别（系统、Vendor、Boot）必须在**最近 12 个月之内**；
+   - 高级业务风控会将证书内 `[705] osVersion`、`[706] osPatchLevel` 与 App 在常规 API 层采集到的 `Build.VERSION.RELEASE` / `SECURITY_PATCH` 做交叉比对——一旦出现“系统自称 Android 16，硬件证书却停留在 Android 12 (`120000`)”的时空穿越断层，风控会直接标记为 `keystore2` 证书链伪造攻击！
+
+---
+
+## 策略总结与关联章节
 
 > **💡 思路一句话**：对付现代完整性风控，核心是分清**“谁在做验签裁决”**——本地自验可直接在调用点 Hook 欺骗返回值；服务端验签与 Play Integrity 则取决于 `keystore2` 签发链的有效性、CRL 未吊销状态以及证书内硬件型号属性与设备指纹的严格自洽。
 

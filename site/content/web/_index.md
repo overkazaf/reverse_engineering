@@ -1,18 +1,20 @@
 ---
 title: "Web 逆向工程 Cookbook"
 date: 2025-07-25
-lastmod: 2026-12-23
+lastmod: 2026-12-24
 tags: ["浏览器指纹", "Docker", "签名验证", "SSL Pinning", "WebAssembly", "Canvas指纹"]
 weight: 1
 ---
 
 # Web 逆向工程 Cookbook
 
-欢迎来到 **Web RE Cookbook** —— 一本实战导向的 Web 逆向工程实用手册。
+欢迎来到 **Web RE Cookbook** —— 一本实战导向的 Web 逆向工程实用手册（共收录 **78 篇** 正文专题 · **最后更新：2026-12-24 UTC+8**）。
 
-本 Cookbook 采用**场景驱动**的组织方式，帮助你快速找到解决特定问题的方法，而非传统的知识点罗列。
+本 Cookbook 采用**场景驱动 + 动手演练场**的组织方式，帮助你快速找到解决特定问题的方法并立即在本地浏览器或终端复现验证。
 
-> **🆕 Carbon (v2.1) 更新摘要**：深度重构并扩充四大核心工具实战章节 —— [Wireshark 指南](./02-tooling/wireshark_guide/)（`SSLKEYLOGFILE` 与 HTTP/3 QUIC 解密、`tshark` 批量提取）、[V8 工具](./02-tooling/v8_tools/)（Ignition 字节码反汇编与 Heap Snapshot 密钥寻宝）、[Burp Suite 指南](./02-tooling/burp_suite_guide/)（上游 uTLS 代理链与 Montoya API 自动重签扩展）及 [Selenium 指南](./02-tooling/selenium_guide/)（四层检测体系与 CDP `Runtime.enable` 侧信道绕过）；同时补齐全部 **8 大栏目 `_index.md` 导读页** 并完成全站内部链接零断链核验。
+> **🆕 Carbon (v2.1–v2.2) 最新更新（2026-12-24 UTC+8）**：
+> - **新增 8 大零门槛「实战演练场 (Hands-on Labs)」**：为 [DevTools 指南](./02-tooling/browser_devtools/)（内置单文件反 `debugger` + 闭包密钥靶场）、[Charles 指南](./02-tooling/charles_guide/)（可导入 Rewrite XML + `protoc` 解码流水线）、[Fiddler 指南](./02-tooling/fiddler_guide/)（`CustomRules.js` 全自动去反调试与解密落盘）、[Puppeteer & Playwright](./02-tooling/puppeteer_playwright/)（Playwright + FastAPI 高并发 JSVMP 签名 RPC 微服务）、[JS Hook 技术](./03-basic-recipes/hooking_techniques/)（防 `toString` 隐身 Hook + `watchEnv` 自动补环境代理 + 单文件靶场）、[WebAssembly 基础](./01-foundations/webassembly_basics/)（内嵌 173 字节已编译 Wasm 签名模块零编译器实操）、[Cookie 与 Storage](./01-foundations/cookie_and_storage/)（`IndexedDB` 指纹库追踪雷达）与 [CORS 同源策略](./01-foundations/cors_and_same_origin_policy/)（30 行 Node/Python 本地透明反代）注入完整可运行实验。
+> - **核心工具重构、索引补全与 PDF 重制**：深度扩充 [Wireshark](./02-tooling/wireshark_guide/)、[V8 字节码](./02-tooling/v8_tools/)、[Burp Suite Montoya](./02-tooling/burp_suite_guide/)、[Selenium 反检测](./02-tooling/selenium_guide/)；补齐 **8 大栏目 `_index.md`** 并重新生成 **80 章节新版离线 PDF (v2.2, 4.18 MB)**。
 
 ---
 
