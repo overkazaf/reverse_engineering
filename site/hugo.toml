@@ -48,8 +48,8 @@ buildFuture = true
   # 默认作者
   defaultAuthor = "+5"
 
-  # 网站默认主题
-  defaultTheme = "auto"
+  # 网站默认主题 (CRT Phosphor Dark by default, Paper Terminal Light toggleable)
+  defaultTheme = "dark"
 
   # 日期格式
   dateFormat = "2006-01-02"
@@ -63,6 +63,25 @@ buildFuture = true
   # 许可协议
   license = '<a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>'
 
+  # 自定义 +5 // terminal theme 局部模板
+  [params.customPartials]
+    head = ["custom/head.html"]
+    profile = ["custom/hero-terminal.html"]
+    footer = ["custom/footer-eof.html"]
+
+  # 首页终端 Hero 配置
+  [params.home]
+    [params.home.profile]
+      enable = true
+      avatarURL = ""
+      title = ""
+      subtitle = ""
+      typeit = false
+      social = false
+    [params.home.posts]
+      enable = true
+      paginate = 12
+
   # 面包屑导航
   [params.breadcrumb]
     enable = true
@@ -71,7 +90,7 @@ buildFuture = true
 
   # GitHub Corner (右上角 GitHub 徽章)
   [params.githubCorner]
-    enable = true
+    enable = false
     permalink = "https://github.com/overkazaf/reverse_engineering"
     title = "View source on GitHub"
     position = "right"
@@ -85,14 +104,14 @@ buildFuture = true
     # 页面头部标题配置
     [params.header.title]
       logo = ""
-      name = "逆向工程 Cookbook"
+      name = "reverse_engineering"
       pre = ""
       post = ""
-      typeit = true
+      typeit = false
     # 页面头部副标题配置
     [params.header.subtitle]
-      name = "Android & Web RE 实战手册"
-      typeit = true
+      name = "// 逆向工程 Cookbook"
+      typeit = false
 
   # 页面底部配置
   [params.footer]
@@ -273,7 +292,7 @@ buildFuture = true
 
   # 水印配置
   [params.watermark]
-    enable = true
+    enable = false
     content = "逆向工程 Cookbook"
     opacity = 0.05
     width = 180
@@ -289,14 +308,14 @@ buildFuture = true
     start = "left"
     position = "top"
     reversed = false
-    light = "#007bff"
-    dark = "#00bfff"
-    height = "3px"
+    light = "#00874a"
+    dark = "#50fa7b"
+    height = "2px"
 
   # 返回顶部按钮
   [params.backToTop]
     enable = true
-    scrollpercent = true
+    scrollpercent = false
 
   # Google Analytics 统计
   # 需要填入你的 GA4 Measurement ID (格式: G-XXXXXXXXXX)
@@ -313,38 +332,30 @@ buildFuture = true
     name = "首页"
     url = "/"
     weight = 1
-    [menu.main.params]
-      icon = "fa-solid fa-house"
   [[menu.main]]
     identifier = "android"
-    name = "Android"
+    name = "android"
     url = "/android/"
     weight = 2
-    [menu.main.params]
-      icon = "fa-brands fa-android"
   [[menu.main]]
     identifier = "web"
-    name = "Web"
+    name = "web"
     url = "/web/"
     weight = 3
-    [menu.main.params]
-      icon = "fa-solid fa-globe"
   [[menu.main]]
     identifier = "pdf"
-    name = "PDF下载"
+    name = "pdf"
     weight = 5
-    [menu.main.params]
-      icon = "fa-solid fa-file-pdf"
   [[menu.main]]
     identifier = "pdf-android"
     parent = "pdf"
-    name = "Android Cookbook"
+    name = "Android Cookbook (PDF)"
     url = "/pdf/android_reverse_engineering_cookbook.pdf"
     weight = 1
   [[menu.main]]
     identifier = "pdf-web"
     parent = "pdf"
-    name = "Web Cookbook"
+    name = "Web Cookbook (PDF)"
     url = "/pdf/web_reverse_engineering_cookbook.pdf"
     weight = 2
   [[menu.main]]
@@ -352,19 +363,27 @@ buildFuture = true
     name = "归档"
     url = "/archives/"
     weight = 6
-    [menu.main.params]
-      icon = "fa-solid fa-archive"
   [[menu.main]]
     identifier = "tags"
     name = "标签"
     url = "/tags/"
     weight = 7
-    [menu.main.params]
-      icon = "fa-solid fa-tags"
   [[menu.main]]
-    identifier = "github"
-    name = "GitHub"
-    url = "https://github.com/overkazaf/reverse_engineering"
+    identifier = "blogs"
+    name = "blogs"
+    url = "https://overkazaf.github.io/blogs/"
     weight = 8
     [menu.main.params]
-      icon = "fa-brands fa-github"
+      class = "p5-tilde-item"
+  [[menu.main]]
+    identifier = "overkazaf"
+    name = "overkazaf"
+    url = "https://overkazaf.github.io/overkazaf/"
+    weight = 9
+    [menu.main.params]
+      class = "p5-tilde-item"
+  [[menu.main]]
+    identifier = "github"
+    name = "github↗"
+    url = "https://github.com/overkazaf/reverse_engineering"
+    weight = 10

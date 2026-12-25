@@ -1,0 +1,34 @@
+<meta name="theme-color" content="#0a0d10" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%230a0d10' stroke='%2350fa7b' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='21' fill='%2350fa7b'%3E+5%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  /* Sync +5 // terminal theme localStorage('pref-theme') <-> FixIt localStorage('theme') */
+  (function () {
+    try {
+      var pref = localStorage.getItem('pref-theme');
+      var fi = localStorage.getItem('theme');
+      var target = pref || fi || 'dark';
+      if (target !== 'light' && target !== 'dark') target = 'dark';
+      localStorage.setItem('pref-theme', target);
+      localStorage.setItem('theme', target);
+      if (target === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      document.documentElement.style.setProperty('color-scheme', target);
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var obs = new MutationObserver(function () {
+          var isDark = document.documentElement.dataset.theme === 'dark';
+          var cur = isDark ? 'dark' : 'light';
+          localStorage.setItem('pref-theme', cur);
+          localStorage.setItem('theme', cur);
+        });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      });
+    } catch (_) {}
+  })();
+</script>

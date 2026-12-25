@@ -1,0 +1,68 @@
+// =====================================================================
+// +5 // terminal theme — FixIt SCSS Variable Overrides
+// Matches https://overkazaf.github.io/blogs/ 1:1
+// =====================================================================
+
+$global-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+$global-font-size: 15.5px;
+$global-line-height: 1.8rem;
+$global-border-radius: 4px;
+
+$header-title-font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, "PingFang SC", "Noto Sans SC", monospace;
+$header-title-font-size: 1.05rem;
+$code-font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, "PingFang SC", "Noto Sans SC", monospace;
+
+// Light ("Paper Terminal") & Dark ("CRT Phosphor") base tokens
+$global-background-color: #f4f1e8;
+$global-background-color-dark: #0a0d10;
+
+$global-font-color: #2b332e;
+$global-font-color-dark: #c5ced6;
+
+$global-font-secondary-color: #55635b;
+$global-font-secondary-color-dark: #8c99a5;
+
+$global-link-color: #1c2a22;
+$global-link-color-dark: #e6edf3;
+
+$global-link-hover-color: #00874a;
+$global-link-hover-color-dark: #50fa7b;
+
+$global-border-color: #cdd8cf;
+$global-border-color-dark: #193323;
+
+$selection-color: rgba(0, 135, 74, 0.24);
+$selection-color-dark: rgba(80, 250, 123, 0.32);
+
+$header-background-color: #efebdf;
+$header-background-color-dark: #0d1115;
+
+$menu-active-color: #00874a;
+$menu-active-color-dark: #50fa7b;
+
+$search-background-color: #e6e1d2;
+$search-background-color-dark: #12181e;
+
+$single-link-color: #007a8a;
+$single-link-color-dark: #8be9fd;
+
+$single-link-hover-color: #00874a;
+$single-link-hover-color-dark: #50fa7b;
+
+$table-background-color: #fbf9f3;
+$table-background-color-dark: #0e1216;
+
+$table-thead-color: #e6efe9;
+$table-thead-color-dark: #122119;
+
+$blockquote-color: #3d4a42;
+$blockquote-color-dark: #a9b4be;
+
+$code-color: #00874a;
+$code-color-dark: #50fa7b;
+
+$code-background-color: #ebe7da;
+$code-background-color-dark: #0d1115;
+
+$code-header-color: #55635b;
+$code-header-color-dark: #7e8d9a;
